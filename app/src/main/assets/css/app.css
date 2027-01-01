@@ -29,8 +29,12 @@ header p span:empty{visibility:hidden}
 #ruang{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;position:relative}
 #bidang{position:relative;border-radius:26px}
 #kendali{position:relative;z-index:2;padding-bottom:calc(var(--bawah) + 6px)}
-#terakhir{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#050505;border-radius:26px}
-#terakhir.mentah{filter:brightness(1.6)}
+#lihat{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:#050505;transition:opacity .5s;pointer-events:none}
+#lihat.pudar{opacity:0}
+#lihat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#lihat img.masuk{animation:masuk .45s ease-out}
+#lihat img.mentah{filter:brightness(1.6)}
+@keyframes masuk{from{opacity:0}}
 #fokus{position:absolute;width:72px;height:72px;margin:-36px;border:1.5px solid var(--aktif);border-radius:14px;opacity:0;pointer-events:none}
 #fokus.ya{animation:fokus 1.1s ease-out}
 @keyframes fokus{0%{opacity:0;transform:scale(1.5)}20%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}

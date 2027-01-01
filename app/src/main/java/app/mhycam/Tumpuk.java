@@ -68,7 +68,7 @@ final class Tumpuk {
 
     /** Tumpukan cepat berukuran seperempat dari n foto pertama. */
     static boolean intip(Context c, Sesi s, int n, File tujuan, java.util.function.BooleanSupplier batal) {
-        List<File> l = s.mentah(); if (l.size() < 2) return false; if (l.size() > n) l = l.subList(0, n);
+        List<File> l = s.mentah(); if (l.isEmpty()) return false; if (l.size() > n) l = l.subList(0, n);
         int p = Sesi.arah(c, Uri.fromFile(l.get(0))); long m = 0; Bitmap b = Sesi.baca(c, Uri.fromFile(l.get(0)), 4, null); if (b == null) return false;
         boolean lain = p == 90 || p == 270; int w = lain ? b.getHeight() : b.getWidth(), h = lain ? b.getWidth() : b.getHeight(); File t = s.f("langsung.bin"); Bitmap o = null;
         try {

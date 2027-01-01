@@ -21,6 +21,8 @@ final class Mesin {
     static native void malamHapus(long p);
     static native boolean malamYuv(long p, ByteBuffer y, int ly, ByteBuffer u, ByteBuffer v, int luv, int lp);
     static native boolean malamBitmap(long p, Bitmap b);
+    static native void malamPantau(long p);
+    static native boolean malamIntip(long p, int dari, float cerah, int putar, Bitmap b);
     static native String malamSelesai(long p, float[] aturan, int putar, Bitmap b);
     private Mesin() {}
 }

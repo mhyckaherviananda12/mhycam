@@ -109,21 +109,32 @@ final class Kerja {
                 }
                 final int banyak = n; final long[] p = {0}; final int lebar = k.baca.getWidth(), tinggi = k.baca.getHeight();
                 p[0] = g = Mesin.malamBaru(lebar, tinggi);
-                kabar.kirim("jepret", o("jumlah", n, "lama", Math.max(900, n * (ns > 0 ? ns / 1e6 : 60))));
+                if (malam) Mesin.malamPantau(p[0]);
+                final double tiap = (ns > 0 ? ns : e == null ? 6e7 : e) / 1e6;
+                kabar.kirim("jepret", o("jumlah", n, "lama", Math.max(900, n * tiap + (ns > 0 ? ns / 1e6 + 400 : 300)), "rana", tiap / 1000));
+                final int tegak = (k.arah() + miring + 360) % 360; final long[] gambarPada = {0}; final Bitmap[] sementara = {null};
                 final boolean jpg = format == ImageFormat.JPEG; final int[] masuk = {0}; final Bitmap[] b = {null};
                 Kamera.SaatFoto terima = (ke, im, h) -> {
                     boolean ok;
                     if (jpg) { b[0] = baca(im, b[0]); ok = b[0] != null && Mesin.malamBitmap(p[0], b[0]); }
                     else { Image.Plane[] q = im.getPlanes(); ok = Mesin.malamYuv(p[0], q[0].getBuffer(), q[0].getRowStride(), q[1].getBuffer(), q[2].getBuffer(), q[1].getRowStride(), q[1].getPixelStride()); }
-                    if (ok) { masuk[0]++; kabar.kirim("foto", o("ke", masuk[0], "dari", banyak)); }
+                    if (!ok) return;
+                    masuk[0]++; boolean tampil = false; long kini = android.os.SystemClock.elapsedRealtime();
+                    // Gambar sementara dibuat paling cepat tiap seperempat detik supaya pemotretan tidak tertahan.
+                    if (malam && (kini - gambarPada[0] > 260 || masuk[0] == banyak)) {
+                        gambarPada[0] = kini; boolean lain = tegak == 90 || tegak == 270; int kw = lebar / 2 * 2 / 4, kh = tinggi / 2 * 2 / 4;
+                        if (sementara[0] == null) sementara[0] = Bitmap.createBitmap(lain ? kh : kw, lain ? kw : kh, Bitmap.Config.ARGB_8888);
+                        File f = new File(c.getCacheDir(), "kini.tmp"); tampil = Mesin.malamIntip(p[0], banyak, 1.1f, tegak, sementara[0]) && Sesi.tulis(sementara[0], f, 84) && f.renameTo(new File(c.getCacheDir(), "kini.jpg"));
+                    }
+                    kabar.kirim("foto", o("ke", masuk[0], "dari", banyak, "gambar", tampil));
                 };
                 int dapat = k.rentetan(n, ns, iso, r == null ? 0 : Math.max(0, r.optInt("cara")), terima, 12_000 + n * Math.max(900, ns / 1_000_000L * 2));
                 if (ns > 0 && masuk[0] < 2) {
                     // Rana paksa ditolak di susunan ini, jadi diulang dengan pengatur otomatis.
-                    Log.w(Kamera.LOG, "Rana paksa gagal di Mode Malam"); k.batalkan(); Mesin.malamHapus(p[0]); masuk[0] = 0; ns = 0; iso = 0; p[0] = g = Mesin.malamBaru(lebar, tinggi);
+                    Log.w(Kamera.LOG, "Rana paksa gagal di Mode Malam"); k.batalkan(); Mesin.malamHapus(p[0]); masuk[0] = 0; ns = 0; iso = 0; p[0] = g = Mesin.malamBaru(lebar, tinggi); Mesin.malamPantau(p[0]);
                     dapat = k.rentetan(n, 0, 0, 0, terima, 12_000 + n * 900L);
                 }
-                if (b[0] != null) b[0].recycle();
+                if (b[0] != null) b[0].recycle(); if (sementara[0] != null) sementara[0].recycle();
                 if (masuk[0] < 2) {
                     if (!jpg && depan) { pref.edit().putBoolean("tanpaYuv", true).apply(); k.tutup(); nyalakan(); galat("Kamera menolak foto mentah. Cara lain sudah disiapkan, coba tekan sekali lagi"); }
                     else galat("Kamera tidak memberi foto (" + dapat + "). Coba sekali lagi");
@@ -191,12 +202,12 @@ final class Kerja {
                 if (linear > 0.16) { double kurang = 0.1 / linear; int baru = (int) Math.max(rendah, iso * kurang); kurang *= (double) iso / baru; iso = baru; if (kurang < 0.9) detik = Math.max(0.1, detik * kurang); }
                 s = Sesi.baru(c, "bintang"); s.taruh("pemandangan", pemandangan); s.taruh("rana", detik); s.taruh("iso", iso); s.simpan();
                 final int n = Math.max(4, (int) Math.round(menit * 60 / (detik + 0.05))); int dapat = 0; long mulai = System.currentTimeMillis();
-                kabar.kirim("mulaiBintang", o("jumlah", n, "rana", detik, "iso", iso, "awal", Math.round(detik + coba * 3)));
+                kabar.kirim("mulaiBintang", o("jumlah", n, "rana", detik, "iso", iso, "total", Math.round(menit * 60), "awal", Math.round(detik + coba * 3)));
                 final java.util.concurrent.LinkedBlockingQueue<File> jadi = new java.util.concurrent.LinkedBlockingQueue<>(); final java.util.concurrent.atomic.AtomicInteger gagal = new java.util.concurrent.atomic.AtomicInteger(); final Sesi ini = s;
                 k.terus(k.pakai(k.paksa(cara, (long) (detik * 1e9), iso, true)), n, (ke, g) -> {
                     File f = ini.f(String.format(Locale.ROOT, "f_%04d.jpg", ke)); if (Kamera.tulisJpeg(g, f)) { jadi.add(f); return true; } f.delete(); gagal.addAndGet(1000); return false;
                 }, gagal);
-                int berikut = 2; long akhir = System.currentTimeMillis(), pertama = 0; double batas = (detik + coba) * 4000 + 15_000;
+                int berikut = 2; intipSelesai = 0; lamaIntip = 0; long akhir = System.currentTimeMillis(), pertama = 0; double batas = (detik + coba) * 4000 + 15_000;
                 while (dapat < n && !batal) {
                     File f = null; try { f = jadi.poll(400, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }
                     long kini = System.currentTimeMillis();
@@ -210,7 +221,8 @@ final class Kerja {
                     int dari = (int) Math.min(n, Math.max(dapat, dapat + Math.round((menit * 60 - (kini - pertama) / 1000.0) / Math.max(0.05, tiap))));
                     kabar.kirim("foto", o("ke", dapat, "dari", dari, "sesi", s.id, "sisa", Math.max(0, Math.round((dari - dapat) * tiap))));
                     // Jaraknya makin renggang, sebab perubahan di awal paling terasa.
-                    if (dapat >= 2 && dapat >= berikut && !sedangIntip) { berikut = Math.max(dapat + 2, (int) Math.round(dapat * 1.45)); sementara(s, dapat, detik); }
+                    // Di antaranya gambar tetap disegarkan, asalkan prosesor sempat beristirahat.
+                    if (!sedangIntip && (dapat >= berikut || kini - intipSelesai > Math.max(8000, lamaIntip * 3))) { boolean simpan = dapat >= berikut; if (simpan) berikut = Math.max(dapat + 2, (int) Math.round(dapat * 1.45)); sementara(s, dapat, detik, simpan); }
                     if (dapat >= dari && dapat >= 4) break;
                 }
                 k.batalkan(); s.taruh("lama", (System.currentTimeMillis() - mulai) / 1000);
@@ -222,18 +234,18 @@ final class Kerja {
     }
 
     /** Menumpuk foto yang sudah ada dalam ukuran kecil, supaya kemajuannya bisa dilihat selagi kamera terus memotret. */
-    private void sementara(Sesi s, int n, double detik) {
-        sedangIntip = true;
+    private void sementara(Sesi s, int n, double detik, boolean simpan) {
+        sedangIntip = true; final long mulai = System.currentTimeMillis();
         olah.execute(() -> {
             try {
                 if (batal || menumpuk) return;
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
-                String nama = "langsung" + n + ".jpg"; if (Tumpuk.intip(c, s, n, s.f(nama), () -> batal)) kabar.kirim("langsung", o("sesi", s.id, "foto", n, "detik", Math.round(n * detik), "nama", nama));
+                String nama = simpan ? "langsung" + n + ".jpg" : "sekarang.jpg"; if (Tumpuk.intip(c, s, n, s.f(nama), () -> batal)) kabar.kirim("langsung", o("sesi", s.id, "foto", n, "detik", Math.round(n * detik), "nama", nama, "simpan", simpan));
             } catch (OutOfMemoryError | RuntimeException e) { Log.w(Kamera.LOG, "Hasil sementara gagal", e); }
-            finally { sedangIntip = false; android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DEFAULT); }
+            finally { intipSelesai = System.currentTimeMillis(); lamaIntip = intipSelesai - mulai; sedangIntip = false; android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DEFAULT); }
         });
     }
-    private volatile boolean sedangIntip;
+    private volatile boolean sedangIntip; private volatile long intipSelesai, lamaIntip;
 
     private static void tidur(long ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
 

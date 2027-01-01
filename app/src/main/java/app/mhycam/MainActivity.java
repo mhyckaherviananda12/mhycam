@@ -172,6 +172,7 @@ public final class MainActivity extends Activity implements TextureView.SurfaceT
         try {
             if ("appassets.androidplatform.net".equals(u.getHost()) && p.size() >= 2) {
                 if ("assets".equals(p.get(0))) i = getAssets().open(String.join("/", p.subList(1, p.size())));
+                else if ("kini".equals(p.get(0))) i = new FileInputStream(new java.io.File(getCacheDir(), "kini.jpg"));
                 else if ("sesi".equals(p.get(0)) && p.size() == 3 && n.matches("[a-z]+\\d{0,4}\\.jpg")) { Sesi s = Sesi.buka(this, p.get(1)); if (s != null) i = new FileInputStream(s.f(n)); }
             }
         } catch (IOException e) { i = null; }

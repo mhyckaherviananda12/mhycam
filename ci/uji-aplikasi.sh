@@ -15,6 +15,7 @@ for m in foto malam; do
   tunggu_js "$(kabar_ada hasil)" 90 && lulus "mode $m menghasilkan foto ($(terakhir hasil))" || gagal "mode $m menghasilkan foto ($(js 'JSON.stringify(window.catatan)'))"
   sleep 1
 done
+periksa "mode malam menampilkan gambar sementara" "window.catatan.filter(function(x){return x[0]==='foto'&&x[1].gambar}).length" "^[1-9]"
 layar 12_sesudah_malam
 n=$(adb shell content query --uri content://media/external/images/media --projection _display_name:relative_path | grep -c "MhyCam")
 [ "$n" -ge 2 ] && lulus "foto masuk galeri ($n)" || gagal "foto masuk galeri ($n)"

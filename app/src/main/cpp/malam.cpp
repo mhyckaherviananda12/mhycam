@@ -8,7 +8,25 @@ void GabungMalam::tambah(const uint8_t *y, int ly, const uint8_t *u, const uint8
   bagi(h / 2, [&](int s, int z) { for (int j = s; j < z; j++) { const uint8_t *p = u + (size_t)j * luv, *q = v + (size_t)j * luv; uint8_t *m = b.b(j), *n = c.b(j); for (int i = 0; i < w / 2; i++) { m[i] = p[i * lp]; n[i] = q[i * lp]; } } });
   // Ketajaman diukur pada setengah ukuran supaya derau tidak terhitung tajam.
   double t = 0; for (int j = 8; j < h - 8; j += 8) for (int i = 8; i < w - 8; i += 4) { auto r = [&](int x, int q) { return a(x, q) + a(x + 1, q) + a(x, q + 1) + a(x + 1, q + 1); }; int l = 4 * r(i, j) - r(i - 4, j) - r(i + 4, j) - r(i, j - 4) - r(i, j + 4); t += (double)l * l; }
+  if (pantau) kumpulkan(a, b, c);
   Y.push_back(std::move(a)); U.push_back(std::move(b)); V.push_back(std::move(c)); tajamnya.push_back((float)t);
+}
+
+static F32 kotakkan(const U8 &a, int q) { F32 o(a.w / q, a.h / q); float s1 = 1.f / (q * q); bagi(o.h, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < o.w; x++) { int s0 = 0; for (int j = 0; j < q; j++) { const uint8_t *p = a.b(y * q + j) + x * q; for (int i = 0; i < q; i++) s0 += p[i]; } o(x, y) = s0 * s1; } }); return o; }
+void GabungMalam::kumpulkan(const U8 &y, const U8 &u, const U8 &v) {
+  F32 a = kotakkan(y, 4), b = kotakkan(u, 2), c = kotakkan(v, 2);
+  if (!nk) { k0 = a; kY = std::move(a); kU = std::move(b); kV = std::move(c); nk = 1; return; }
+  // Goyangan tangan diluruskan kasar dengan satu geseran untuk seluruh gambar.
+  auto nilai = [&](int dx, int dy, int lg) { double t = 0; int n = 0; for (int j = 16; j < a.h - 16; j += lg) for (int i = 16; i < a.w - 16; i += lg) { float d = a.jepit(i + dx, j + dy) - k0(i, j); t += std::min(std::fabs(d), 24.f); n++; } return t / std::max(1, n); };
+  int bx = 0, by = 0; double bs = nilai(0, 0, 6) * 0.995; for (int l : {4, 2, 1}) { int ox = bx, oy = by, r = l == 4 ? 3 : 1; for (int j = -r; j <= r; j++) for (int i = -r; i <= r; i++) { if (!i && !j) continue; double t = nilai(ox + i * l, oy + j * l, 6); if (t < bs) { bs = t; bx = ox + i * l; by = oy + j * l; } } }
+  bagi(a.h, [&](int s, int z) { for (int j = s; j < z; j++) for (int i = 0; i < a.w; i++) { kY(i, j) += a.jepit(i + bx, j + by); kU(i, j) += b.jepit(i + bx, j + by); kV(i, j) += c.jepit(i + bx, j + by); } }); nk++;
+}
+bool GabungMalam::intip(int dari, float cerah, vector<uint8_t> &out, int &iw, int &ih) const {
+  if (!nk) return false; iw = kY.w; ih = kY.h; out.assign((size_t)iw * ih * 4, 255); float s1 = 1.f / nk; double lg = 0; int c = 0; for (size_t i = 0; i < kY.d.size(); i += 7) { lg += std::log(keLinear(std::min(1.f, kY.d[i] * s1 / 255)) + 6e-4f); c++; } lg = std::exp(lg / std::max(1, c));
+  float naik = std::min(18.f, std::max(1.f, (float)std::pow(0.15 / lg, 0.62))) * cerah; naik = 1 + (naik - 1) * (0.12f + 0.88f * std::min(1.f, nk / (float)std::max(1, dari)));
+  F32 u, v; halus(kU, u, 2.5f); halus(kV, v, 2.5f);
+  bagi(ih, [&](int a, int z) { for (int y = a; y < z; y++) for (int x = 0; x < iw; x++) { size_t i = (size_t)y * iw + x; float g = kY.d[i] * s1, U0 = u.d[i] * s1 - 128, V0 = v.d[i] * s1 - 128, j = g * g / (g * g + 40.f), q[3] = {g + 1.402f * V0 * j, g - (0.344f * U0 + 0.714f * V0) * j, g + 1.772f * U0 * j}; for (int k = 0; k < 3; k++) { float l = keLinear(std::min(1.f, std::max(0.f, q[k] / 255))) * naik; l = l * (1 + l / 6.f) / (1 + l * 0.86f); out[i * 4 + k] = (uint8_t)std::lround(keSandi(std::min(1.f, l)) * 255); } } });
+  return true;
 }
 
 using I16 = Bidang<int16_t>;

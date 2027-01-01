@@ -6,7 +6,7 @@ module.exports = async (page, catat, out) => {
   const klikTeks = t => page.evaluate(q => { const e = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === q && b.offsetParent); if (!e) throw new Error('tidak ada tombol ' + q); e.click(); }, t);
   const foto = process.env.FOTO_UJI && fs.existsSync(process.env.FOTO_UJI) ? fs.readFileSync(process.env.FOTO_UJI) : Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64');
   await page.setRequestInterception(true);
-  page.on('request', r => /\/sesi\//.test(r.url()) ? r.respond({ status: 200, contentType: 'image/jpeg', body: foto }) : r.continue());
+  page.on('request', r => /\/(sesi|kini)\//.test(r.url()) ? r.respond({ status: 200, contentType: 'image/jpeg', body: foto }) : r.continue());
   await page.evaluateOnNewDocument(() => {
     const p = window.panggil = [], K = window.K0 = { kamera: true, foto: false, pabrik: true, rana: null, versi: '1.0.1', hp: 'SM-A566B' }, S = window.S0 = [];
     const a = { keadaan: () => JSON.stringify(K), daftar: () => JSON.stringify(S) };
@@ -23,7 +23,8 @@ module.exports = async (page, catat, out) => {
   catat(await js(() => panggil.some(x => x[0] === 'bidang' && x[3] > 300)), 'letak kamera dikirim ke Android');
 
   await klik('#bRana'); catat(await js(() => panggil.some(x => x[0] === 'jepret' && x[1] === true)), 'tombol memotret mode malam');
-  await js(() => { kabar('jepret', { jumlah: 15 }); for (let i = 1; i < 10; i++) kabar('foto', { ke: i, dari: 15 }); }); await lihat('02_malam_memotret');
+  await js(() => { kabar('jepret', { jumlah: 15, lama: 18000, rana: 1 }); for (let i = 1; i < 7; i++) kabar('foto', { ke: i, dari: 15, gambar: true }); }); await tunggu(900);
+  catat(await js(() => !document.querySelector('#lihat').hidden && /persen/.test(document.querySelector('#sBesar').textContent) && /6 dari 15 foto/.test(document.querySelector('#sKecil').textContent)), 'mode malam menampilkan gambar sementara dan kemajuan', await js(() => document.querySelector('#status').textContent)); await lihat('02_malam_memotret');
   await js(() => { S0.unshift({ sesi: '20270101_200000', ada: true, jenis: 'malam', waktu: Date.now(), versi: 1, jumlah: 15 }); kabar('hasil', S0[0]); kabar('selesaiOlah', {}); }); await tunggu(200);
   catat(await js(() => !document.querySelector('#kamera').classList.contains('bekerja') && !document.querySelector('#iAlbum').hidden), 'kembali siap dan sampul muncul');
 
@@ -41,11 +42,11 @@ module.exports = async (page, catat, out) => {
   await js(() => { K0.rana = { bisa: true, rana: 30, id: '0', cara: 0, selesai: true, laporan: 'x' }; kabar('segar', {}); }); await klik('#bRana'); await tunggu(150); await lihat('08_mulai'); await klikTeks('Mulai');
   catat(await js(() => panggil.some(x => x[0] === 'bintang' && x[1] === 10)), 'mode bintang dimulai 10 menit');
   await js(() => kabar('tunda', { sisa: 3 })); await lihat('09_tunda');
-  await js(() => { kabar('mulaiBintang', { jumlah: 56, rana: 10, iso: 1600 }); kabar('foto', { ke: 21, dari: 56, sesi: '20270101_210000', sisa: 378 }); }); await tunggu(400); await lihat('10_memotret');
+  await js(() => { kabar('mulaiBintang', { jumlah: 56, rana: 10, iso: 1600, total: 600 }); kabar('foto', { ke: 21, dari: 56, sesi: '20270101_210000', sisa: 378 }); }); await tunggu(400); await lihat('10_memotret');
   await js(() => [2, 4, 6, 9, 13, 21].forEach(n => kabar('langsung', { sesi: '20270101_210000', foto: n, detik: n * 10, nama: 'langsung' + n + '.jpg' }))); await tunggu(400); await lihat('10b_menit');
-  catat(await js(() => [...document.querySelectorAll('#waktu button')].map(b => b.textContent).join(' ') === 'Satu foto 20 dtk 40 dtk 1 mnt 1,5 mnt 2,2 mnt 3,5 mnt'), 'hasil per menit tampil selagi memotret');
-  await js(() => document.querySelectorAll('#waktu button')[2].click()); catat(await js(() => document.querySelector('#terakhir').src.includes('langsung4.jpg')), 'menit sebelumnya bisa dilihat lagi');
-  catat(/21 dari 56/.test(await js(() => document.querySelector('#sBesar').textContent)), 'hitungan foto tampil');
+  catat(await js(() => [...document.querySelectorAll('#waktu button')].map(b => b.textContent).join(' ') === 'Satu foto 20 dtk 40 dtk 1 mnt 1,5 mnt 2,2 mnt Sekarang'), 'hasil per menit tampil selagi memotret');
+  await js(() => document.querySelectorAll('#waktu button')[2].click()); await tunggu(700); catat(await js(() => document.querySelector('#terakhir').src.includes('langsung4.jpg')), 'menit sebelumnya bisa dilihat lagi');
+  catat(/21 dari 56/.test(await js(() => document.querySelector('#sKecil').textContent)), 'hitungan foto tampil');
   await klik('#bRana'); catat(await js(() => panggil.some(x => x[0] === 'berhenti')), 'tombol berhenti bekerja');
   await js(() => { kabar('mulaiTumpuk', { sesi: '20270101_210000' }); kabar('kemajuan', { teks: 'Menumpuk foto 20 dari 56', persen: 62 }); }); await tunggu(200); await lihat('11_menumpuk');
   await js(() => { S0.unshift({ sesi: '20270101_210000', ada: true, satu: true, tumpukan: true, jenis: 'bintang', waktu: Date.now(), versi: 2, dipakai: 56, jumlah: 56, rana: 10, sejajar: true, bintang: 300, langkah: [2, 4, 6, 9, 13, 21, 30, 44] }); kabar('hasil', S0[0]); kabar('selesaiOlah', {}); }); await tunggu(500); await lihat('12_hasil');
