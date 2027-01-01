@@ -24,8 +24,9 @@ module.exports = async (page, catat, out) => {
 
   await klik('#bRana'); catat(await js(() => panggil.some(x => x[0] === 'jepret' && x[1] === true)), 'tombol memotret mode malam');
   await js(() => { kabar('jepret', { jumlah: 15, lama: 18000, rana: 1 }); for (let i = 1; i < 7; i++) kabar('foto', { ke: i, dari: 15, gambar: true }); }); await tunggu(900);
-  catat(await js(() => !document.querySelector('#lihat').hidden && /persen/.test(document.querySelector('#sBesar').textContent) && /6 dari 15 foto/.test(document.querySelector('#sKecil').textContent)), 'mode malam menampilkan gambar sementara dan kemajuan', await js(() => document.querySelector('#status').textContent)); await lihat('02_malam_memotret');
-  await js(() => { S0.unshift({ sesi: '20270101_200000', ada: true, jenis: 'malam', waktu: Date.now(), versi: 1, jumlah: 15 }); kabar('hasil', S0[0]); kabar('selesaiOlah', {}); }); await tunggu(200);
+  catat(await js(() => !document.querySelector('#lihat').hidden && /^1[5-8]$/.test(document.querySelector('#detik').textContent) && /6 dari 15 foto/.test(document.querySelector('#sKecil').textContent)), 'mode malam menampilkan gambar sementara dan kemajuan', await js(() => document.querySelector('#status').textContent));
+  await lihat('02a_menghitung'); await js(() => kabar('olah', { teks: 'Menggabungkan 15 foto' })); await tunggu(300); await lihat('02b_mengolah'); await lihat('02_malam_memotret');
+  await js(() => { S0.unshift({ sesi: '20270101_200000', ada: true, jenis: 'malam', waktu: Date.now(), versi: 1, jumlah: 15 }); kabar('hasil', S0[0]); kabar('selesaiOlah', {}); }); await tunggu(1560); await lihat('02c_masuk_album'); await tunggu(700); catat(await js(() => document.querySelector('#lihat').hidden), 'hasil meluncur masuk ke album');
   catat(await js(() => !document.querySelector('#kamera').classList.contains('bekerja') && !document.querySelector('#iAlbum').hidden), 'kembali siap dan sampul muncul');
 
   await klik('[data-mode=bintang]'); await tunggu(450); await cahaya(); await lihat('03_bintang');

@@ -55,12 +55,9 @@
   function deret(a) { var d = el('div', 'deret'); a.forEach(function (x) { var b = el('button', x[2] ? 'utama' : 'datar', x[0]); b.onclick = x[1]; d.appendChild(b); }); return d; }
   $('#lembar').onclick = function (e) { if (e.target.id === 'lembar' && !$('#majuUji')) tutupLembar(); };
 
-  /* ---------- Jejak bintang di sekeliling tombol, panjangnya mengikuti kemajuan ---------- */
-  var ekor = []; (function () { var a = 7; function acak() { a = (a * 16807) % 2147483647; return a / 2147483647; } for (var i = 0; i < 26; i++) ekor.push([62 + acak() * 66, acak() * Math.PI * 2, 0.35 + acak() * 0.65, 1.2 + acak() * 1.8]); })();
-  function jejak(p) {
-    maju = p; var c = $('#jejak'), x = c.getContext('2d'); x.clearRect(0, 0, 264, 264); if (p == null) return; x.lineCap = 'round';
-    ekor.forEach(function (e) { x.beginPath(); x.strokeStyle = 'rgba(243,243,241,' + e[2] + ')'; x.lineWidth = e[3]; x.arc(132, 132, e[0], e[1], e[1] + 0.02 + Math.min(1, p) * Math.PI * 2 * 0.98); x.stroke(); });
-  }
+  /* ---------- Cincin kemajuan di sekeliling tombol ---------- */
+  function cincin(p) { maju = p; $('#isiCincin').style.strokeDasharray = p == null ? '' : Math.max(0.01, Math.min(1, p) * 100) + ' 100'; }
+  function mengolah(v) { $('#kamera').classList.toggle('mengolah', v); if (v) { $('#isiCincin').style.strokeDasharray = ''; $('#detik').textContent = ''; } }
 
   /* ---------- Kamera ---------- */
   function segarkan() {
@@ -74,26 +71,34 @@
     $('#ket').textContent = !K.kamera ? '' : bintang ? (!K.rana ? 'Kamera belum diperiksa' : K.rana.bisa ? 'Rana ' + Math.min(10, K.rana.rana) + ' detik' : 'Lewat kamera bawaan') : mode === 'malam' ? (tripod ? 'HP jangan digerakkan' : 'Tahan HP sampai selesai') : '8 foto digabung';
   }
   function bekerja(j) {
-    kerja = j; if (j === 'jepret') tutupGambar(); $('#kamera').classList.toggle('bekerja', !!j); $('#pilihan').hidden = !!j; $('#status').hidden = !j;
+    var cepat = j === 'jepret' && mode === 'foto', penuh = !!j && !cepat; kerja = j; if (j === 'jepret') tutupGambar(); $('#kamera').classList.toggle('bekerja', penuh); $('#kamera').classList.toggle('cepat', cepat); $('#bAlbum').classList.toggle('tunggu', cepat); mengolah(false); $('#detik').textContent = ''; $('#pilihan').hidden = penuh; $('#status').hidden = !penuh;
     $('#bRana').disabled = j === 'jepret'; $('#bRana').setAttribute('aria-label', j ? 'Berhenti' : 'Ambil foto');
-    if (j !== 'bintang' || !langsung.length) { $('#waktu').hidden = true; } if (!j) { langsung = []; kiniLangsung = null; dipilih = null; jalan = null; jejak(null); tutupGambar(); A.tampilkanKaca(true); } else jejak(0);
+    if (j !== 'bintang' || !langsung.length) { $('#waktu').hidden = true; } if (!j) { langsung = []; kiniLangsung = null; dipilih = null; jalan = null; cincin(null); tutupGambar(); A.tampilkanKaca(true); } else cincin(0);
     segarkan();
   }
   /* Gambar baru dimuat dulu baru ditimpakan pelan, jadi tidak pernah berkedip hitam. */
   var urutGambar = 0, jamPudar = 0;
   function tampilGambar(url, mentah) {
     var n = new Image(), no = ++urutGambar; n.alt = ''; n.className = 'masuk' + (mentah ? ' mentah' : '');
-    n.onload = function () { if (no !== urutGambar) return; var w = $('#lihat'), lama = $$('#lihat img'); lama.forEach(function (l) { l.id = ''; }); n.id = 'terakhir'; clearTimeout(jamPudar); w.classList.remove('pudar'); w.hidden = false; w.appendChild(n); setTimeout(function () { lama.forEach(function (l) { l.remove(); }); }, 480); };
+    n.onload = function () { if (no !== urutGambar) return; var w = $('#lihat'), lama = $$('#lihat img'); lama.forEach(function (l) { l.id = ''; }); n.id = 'terakhir'; clearTimeout(jamPudar); w.classList.remove('terbang'); w.style.transform = ''; w.hidden = false; w.appendChild(n); setTimeout(function () { lama.forEach(function (l) { l.remove(); }); }, 480); };
     n.src = url;
   }
-  function tutupGambar(pelan) { urutGambar++; clearTimeout(jamPudar); var w = $('#lihat'); if (pelan) { w.classList.add('pudar'); jamPudar = setTimeout(function () { w.hidden = true; }, 520); } else w.hidden = true; }
+  function tutupGambar() { urutGambar++; clearTimeout(jamPudar); var w = $('#lihat'); w.hidden = true; w.classList.remove('terbang'); w.style.transform = ''; }
+  /* Foto yang sudah jadi mengecil masuk ke kotak hasil, supaya jelas perginya ke mana. */
+  function terbang() {
+    var w = $('#lihat'); if (w.hidden) return; var a = w.getBoundingClientRect(), b = $('#bAlbum').getBoundingClientRect();
+    w.classList.add('terbang'); w.style.transform = 'translate(' + (b.left - a.left) + 'px,' + (b.top - a.top) + 'px) scale(' + b.width / a.width + ',' + b.height / a.height + ')';
+    setTimeout(muncul, 380); jamPudar = setTimeout(tutupGambar, 540);
+  }
+  function muncul() { var b = $('#bAlbum'); b.classList.remove('baru'); void b.offsetWidth; b.classList.add('baru'); }
+  function kedip() { var k = $('#kedip'); k.classList.remove('ya'); void k.offsetWidth; k.classList.add('ya'); }
 
   /* Kemajuan berjalan terus di antara dua foto, sebab satu foto bisa makan 10 detik. */
   var jalan = null;
   function detikan() {
     if (!jalan) return; var t = (Date.now() - jalan.mulai) / 1000;
-    if (jalan.bintang) { var d = Math.min(jalan.total, t); jejak(d / jalan.total); $('#sBesar').textContent = waktuPanjang(d) + ' dari ' + waktuPanjang(jalan.total); }
-    else if (jalan.lama > 2.5) { var p = Math.max(jalan.ke / jalan.dari, Math.min((jalan.ke + 0.95) / jalan.dari, t / jalan.lama)); jejak(p); $('#sBesar').textContent = Math.round(p * 100) + ' persen'; var s = Math.ceil(jalan.lama - t); $('#sKecil').textContent = jalan.ke + ' dari ' + jalan.dari + ' foto' + (s > 0 ? ', ' + s + ' detik lagi' : ''); }
+    if (jalan.bintang) { var d = Math.min(jalan.total, t); cincin(d / jalan.total); $('#sBesar').textContent = waktuPanjang(d) + ' dari ' + waktuPanjang(jalan.total); }
+    else if (jalan.lama > 2.5) { var p = Math.max(jalan.ke / jalan.dari, Math.min((jalan.ke + 0.95) / jalan.dari, t / jalan.lama)); cincin(p); $('#detik').textContent = Math.max(1, Math.ceil(jalan.lama - t)); $('#sKecil').textContent = jalan.ke + ' dari ' + jalan.dari + ' foto'; }
   }
   setInterval(detikan, 250);
   function waktuPanjang(d) { d = Math.round(d); var m = Math.floor(d / 60), s = d % 60; return m ? m + ' mnt' + (s ? ' ' + s + ' dtk' : '') : s + ' dtk'; }
@@ -118,7 +123,7 @@
     if (kerja === 'bintang' || kerja === 'tumpuk') { A.berhenti(); jalan = null; status('Menghentikan', 'Menunggu foto terakhir selesai'); return; }
     if (kerja) return;
     if (!K.kamera) return A.izinKamera();
-    if (mode !== 'bintang') { bekerja('jepret'); status(mode === 'malam' ? 'Tahan HP' : 'Memotret'); A.jepret(mode === 'malam', tripod); return; }
+    if (mode !== 'bintang') { bekerja('jepret'); kedip(); status(tripod ? 'Jangan disentuh' : 'Tahan HP'); A.jepret(mode === 'malam', tripod); return; }
     mulaiBintang();
   };
   $('#bAlbum').onclick = function () { album(); };
@@ -248,23 +253,23 @@
     galat: function (o) { roti(o.teks); if (kerja === 'jepret') bekerja(null); $('#bSimpan').disabled = false; },
     pesan: function (o) { roti(o.teks); if (kerja === 'jepret' && !maju) bekerja(null); },
     saran: function (o) { saran = o.teks; },
-    jepret: function (o) { status(mode === 'malam' ? (tripod ? 'Jangan disentuh' : 'Tahan HP') : 'Memotret', o.jumlah + ' foto'); jalan = { mulai: Date.now(), lama: (o.lama || 0) / 1000, ke: 0, dari: o.jumlah }; },
+    jepret: function (o) { status(tripod ? 'Jangan disentuh' : 'Tahan HP', o.jumlah + ' foto'); jalan = { mulai: Date.now(), lama: (o.lama || 0) / 1000, ke: 0, dari: o.jumlah }; },
     foto: function (o) {
-      if (kerja === 'jepret') { if (jalan) jalan.ke = o.ke; if (!jalan || jalan.lama <= 2.5) { jejak(o.ke / o.dari); $('#sKecil').textContent = o.ke + ' dari ' + o.dari + ' foto'; } if (o.gambar) tampilGambar('/kini/kini.jpg?v=' + Date.now(), false); return; }
+      if (kerja === 'jepret') { if (jalan) jalan.ke = o.ke; if (!jalan || jalan.lama <= 2.5) { cincin(o.ke / o.dari); $('#sKecil').textContent = o.ke + ' dari ' + o.dari + ' foto'; } if (o.gambar) tampilGambar('/kini/kini.jpg?v=' + Date.now(), false); return; }
       if (kerja !== 'bintang') return;
       $('#sKecil').textContent = o.ke + ' dari ' + o.dari + ' foto' + (o.sisa > 50 ? ', sisa sekitar ' + Math.max(1, Math.round(o.sisa / 60)) + ' menit' : o.sisa > 0 ? ', sebentar lagi' : ', selesai memotret');
       if (!kiniLangsung) tampilGambar('/sesi/' + o.sesi + '/terakhir.jpg?v=' + o.ke, true);
     },
     langsung: function (o) { if (kerja !== 'bintang') return; kiniLangsung = o; if (o.simpan !== false) langsung.push(o); tampilLangsung(); },
-    olah: function (o) { jalan = null; jejak(1); status('Mengolah', o.teks); },
+    olah: function (o) { jalan = null; if (kerja === 'jepret' && mode === 'foto') return; mengolah(true); status('Mengolah', o.teks); },
     tunda: function (o) { status(String(o.sisa), 'Lepaskan HP sekarang'); A.getar(o.sisa === 1 ? 60 : 12); },
     atur: function (o) { status(o.teks, 'HP jangan disentuh'); },
-    mulaiBintang: function (o) { jejak(0); jalan = { bintang: true, mulai: Date.now(), total: o.total || o.jumlah * o.rana }; status('0 dtk dari ' + waktuPanjang(jalan.total), 'Rana ' + rana(o.rana) + ', ISO ' + o.iso + '. Foto pertama sekitar ' + Math.max(1, o.awal || 1) + ' detik lagi'); },
+    mulaiBintang: function (o) { cincin(0); jalan = { bintang: true, mulai: Date.now(), total: o.total || o.jumlah * o.rana }; status('0 dtk dari ' + waktuPanjang(jalan.total), 'Rana ' + rana(o.rana) + ', ISO ' + o.iso + '. Foto pertama sekitar ' + Math.max(1, o.awal || 1) + ' detik lagi'); },
     batal: function () { roti('Dibatalkan'); }, selesaiBintang: function () { if (kerja === 'bintang') bekerja(null); },
     mulaiTumpuk: function (o) { tutupLembar(); layar('kamera'); bekerja('tumpuk'); jalan = null; status('Menumpuk', 'Menyiapkan'); if (!kiniLangsung) tampilGambar('/sesi/' + o.sesi + '/terakhir.jpg?v=t', true); },
-    kemajuan: function (o) { if (kerja !== 'tumpuk') return; jejak(o.persen / 100); status(o.persen + ' persen', o.teks); },
+    kemajuan: function (o) { if (kerja !== 'tumpuk') return; cincin(o.persen / 100); status(o.persen + ' persen', o.teks); },
     gagalTumpuk: function (o) { bekerja(null); roti(o.teks); },
-    hasil: function (o) { var b = kerja === 'tumpuk'; if (saran) { roti(saran); saran = ''; } bekerja(null); sampul(); A.getar(30); if (!b && o.jenis === 'malam' && kini() === 'kamera') { tampilGambar(gambar(o, 'layar.jpg'), false); clearTimeout(jamKilas); jamKilas = setTimeout(function () { if (!kerja) tutupGambar(true); }, 2200); } if (b) { lihat(o); if (o.sejajar === false) roti('Bintang tidak cukup terlihat, jadi fotonya ditumpuk tanpa mengikuti bintang'); } },
+    hasil: function (o) { var b = kerja === 'tumpuk'; if (saran) { roti(saran); saran = ''; } bekerja(null); sampul(); A.getar(30); if (!b && o.jenis === 'malam' && kini() === 'kamera') { tampilGambar(gambar(o, 'layar.jpg'), false); clearTimeout(jamKilas); jamKilas = setTimeout(function () { if (!kerja) terbang(); }, 1300); } else if (!b) muncul(); if (b) { lihat(o); if (o.sejajar === false) roti('Bintang tidak cukup terlihat, jadi fotonya ditumpuk tanpa mengikuti bintang'); } },
     selesaiOlah: function () { if (kerja === 'jepret' || kerja === 'tumpuk') bekerja(null); $('#bSimpan').disabled = false; },
     coba: function (o) { if (buka && buka.sesi === o.sesi) $('#gambar').src = '/sesi/' + o.sesi + '/coba.jpg?v=' + o.no; },
     tersimpan: function (o) { roti('Tersimpan di galeri, folder MhyCam'); if (buka && buka.sesi === o.sesi) buka = o; },

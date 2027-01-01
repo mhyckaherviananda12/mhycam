@@ -60,6 +60,8 @@ final class UjiRana {
                 Range<Integer> ri = c.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE); int iso = ri == null ? 100 : Math.max(50, ri.getLower());
                 lalu = 0.03; terangPendek = -1;
                 ukur(s, cara, 0.1, iso);
+                // Di ruangan gelap ISO dinaikkan, supaya beda rana pendek dan panjang tetap terlihat di fotonya.
+                if (terangPendek >= 0 && terangPendek < 30 && ri != null) { int pendekIso = iso; iso = ri.getUpper(); ukur(s, cara, 0.1, iso); if (terangPendek > 130) { iso = (int) Math.sqrt((double) pendekIso * iso); ukur(s, cara, 0.1, iso); } }
                 double capai = ukur(s, cara, 1.0, iso);
                 // Setengah detik pun sudah jauh lebih bersih untuk Mode Malam.
                 if (capai <= 0) { capai = ukur(s, cara, 0.5, iso); if (capai <= 0) continue; }
@@ -93,7 +95,7 @@ final class UjiRana {
         double nyata = h.total / 1000.0; boolean pendek = detik < 0.3, tahan = h.galat == null && nyata >= detik * 0.95, cocok = r == null || r >= detik * 0.8e9; String catatan = "";
         if (pendek) { terangPendek = terang; cahaya = 0; }
         else if (tahan && terangPendek >= 0 && terangPendek < 190 && terang >= 8) {
-            if (terang > terangPendek + 12) cahaya = 1; else { tahan = false; catatan = ", tidak bertambah terang"; }
+            if (terang > terangPendek + Math.max(5, terangPendek * 0.3)) cahaya = 1; else if (cahaya == 0) { tahan = false; catatan = ", tidak bertambah terang"; }
         }
         if (!pendek && !tahan && catatan.isEmpty() && h.galat == null) catatan = ", tidak ditahan";
         lalu = detik;
