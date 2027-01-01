@@ -1,0 +1,312 @@
+package app.mhycam;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.ImageFormat;
+import android.graphics.SurfaceTexture;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CaptureRequest;
+import android.media.ExifInterface;
+import android.media.Image;
+import android.net.Uri;
+import android.os.Build;
+import android.util.Log;
+import android.util.Range;
+import android.util.Size;
+import android.view.Surface;
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** Urutan kerja kamera dan pengolahan. Satu utas untuk kamera, satu utas untuk mengolah. */
+final class Kerja {
+    interface Kabar { void kirim(String jenis, JSONObject o); }
+
+    private final Context c;
+    private final Kabar kabar;
+    final Kamera k;
+    private final ExecutorService kam = Executors.newSingleThreadExecutor(), olah = Executors.newSingleThreadExecutor();
+    private final SharedPreferences pref;
+    private SurfaceTexture st;
+    private Surface muka;
+    private volatile boolean depan, batal, batalTumpuk, sibuk, mengolah, menumpuk;
+    private volatile UjiRana uji;
+    private volatile int mintaOlah;
+    private int format;
+    Size layar = new Size(4, 3);
+
+    Kerja(Context c, Kabar kabar) { this.c = c.getApplicationContext(); this.kabar = kabar; k = new Kamera(this.c); pref = c.getSharedPreferences("setelan", Context.MODE_PRIVATE); }
+
+    static JSONObject o(Object... a) { JSONObject j = new JSONObject(); try { for (int i = 0; i + 1 < a.length; i += 2) j.put((String) a[i], a[i + 1] == null ? JSONObject.NULL : a[i + 1]); } catch (JSONException e) { /* tidak mungkin */ } return j; }
+    private void kemajuan(String s, int p) { kabar.kirim("kemajuan", o("teks", s, "persen", p)); }
+    private void galat(String s) { kabar.kirim("galat", o("teks", s)); }
+    boolean sedangSibuk() { return sibuk || mengolah; }
+
+    JSONObject rana() { String s = pref.getString("rana", null); try { return s == null ? null : new JSONObject(s); } catch (JSONException e) { return null; } }
+
+    /* ---------- Pratinjau ---------- */
+
+    void permukaan(SurfaceTexture t) { kam.execute(() -> { if (muka != null) { k.tutup(); muka.release(); muka = null; } st = t; if (t != null) nyalakan(); }); }
+    void keDepan() { depan = true; kam.execute(this::nyalakan); }
+    void keBelakang() { depan = false; batal = true; UjiRana u = uji; if (u != null) u.batal = true; k.batalkan(); kam.execute(k::tutup); }
+
+    private void nyalakan() {
+        if (!depan || menumpuk || st == null || c.checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        if (k.dev != null && k.ses != null && k.layar != null) return;
+        String id = k.belakang();
+        if (id == null) { galat("Kamera belakang tidak ditemukan"); return; }
+        // Foto mentah ukuran penuh dicoba dulu, kalau HP menolak dipakai JPEG ukuran penuh.
+        int[] urut = pref.getBoolean("tanpaYuv", false) ? new int[] {ImageFormat.JPEG} : new int[] {ImageFormat.YUV_420_888, ImageFormat.JPEG};
+        for (int f : urut) {
+            if (!k.buka(id)) { galat("Kamera sedang dipakai aplikasi lain"); return; }
+            layar = Kamera.ukuranLayar(k.c);
+            st.setDefaultBufferSize(layar.getWidth(), layar.getHeight());
+            if (muka == null) muka = new Surface(st);
+            if (k.sesi(muka, Kamera.ukuran(k.c, f, 13_500_000L), f, 4, null)) { format = f; k.mulaiPratinjau(); kabar.kirim("siap", o("lebar", layar.getWidth(), "tinggi", layar.getHeight(), "arah", k.arah(), "foto", k.baca.getWidth() + " x " + k.baca.getHeight(), "format", f == ImageFormat.JPEG ? "JPEG" : "YUV")); return; }
+        }
+        galat("Kamera HP ini menolak dinyalakan");
+    }
+
+    void sentuh(float x, float y) { kam.execute(() -> k.sentuh(x, y)); }
+    void perbesar(float z) { kam.execute(() -> k.besar(z)); }
+
+    void berhenti() { batal = batalTumpuk = true; UjiRana u = uji; if (u != null) u.batal = true; k.batalkan(); }
+
+    /* ---------- Mode Foto dan Mode Malam ---------- */
+
+    void jepret(boolean malam, boolean statis, int miring) {
+        if (sibuk) return;
+        if (mengolah) { kabar.kirim("pesan", o("teks", "Foto sebelumnya masih diolah")); return; }
+        sibuk = true;
+        kam.execute(() -> {
+            long g = 0;
+            try {
+                if (k.ses == null) nyalakan();
+                if (k.ses == null) { galat("Kamera belum siap"); return; }
+                int n = malam ? 15 : 8;
+                long ns = 0; int iso = 0;
+                Long e = Kamera.rana(k.akhir); Integer i = Kamera.iso(k.akhir); JSONObject r = rana();
+                if (malam && e != null && i != null && r != null && r.optBoolean("bisa") && k.id.equals(r.optString("id"))) {
+                    // Rana lebih panjang dengan ISO lebih kecil menghasilkan foto malam yang jauh lebih bersih.
+                    double cahaya = (double) e * i, mau = Math.min(statis ? 1e9 : 1.25e8, cahaya / 100);
+                    if (mau > e * 1.3) { ns = (long) mau; iso = (int) Math.max(50, Math.min(r.optInt("iso", 3200), cahaya / mau)); }
+                }
+                final long[] p = {0}; final int lebar = k.baca.getWidth(), tinggi = k.baca.getHeight();
+                p[0] = g = Mesin.malamBaru(lebar, tinggi);
+                kabar.kirim("jepret", o("jumlah", n, "lama", Math.max(900, n * (ns > 0 ? ns / 1e6 : 60))));
+                final boolean jpg = format == ImageFormat.JPEG; final int[] masuk = {0}; final Bitmap[] b = {null};
+                int dapat = k.rentetan(n, ns, iso, r == null ? 0 : Math.max(0, r.optInt("cara")), (ke, im, h) -> {
+                    boolean ok;
+                    if (jpg) { b[0] = baca(im, b[0]); ok = b[0] != null && Mesin.malamBitmap(p[0], b[0]); }
+                    else { Image.Plane[] q = im.getPlanes(); ok = Mesin.malamYuv(p[0], q[0].getBuffer(), q[0].getRowStride(), q[1].getBuffer(), q[2].getBuffer(), q[1].getRowStride(), q[1].getPixelStride()); }
+                    if (ok) { masuk[0]++; kabar.kirim("foto", o("ke", masuk[0], "dari", n)); }
+                }, 12_000 + n * Math.max(900, ns / 1_000_000L * 2));
+                if (b[0] != null) b[0].recycle();
+                if (masuk[0] < 2) {
+                    if (!jpg && depan) { pref.edit().putBoolean("tanpaYuv", true).apply(); k.tutup(); nyalakan(); galat("Kamera menolak foto mentah. Cara lain sudah disiapkan, coba tekan sekali lagi"); }
+                    else galat("Kamera tidak memberi foto (" + dapat + "). Coba sekali lagi");
+                    return;
+                }
+                k.mulaiPratinjau();
+                final int putar = (k.arah() + miring + 360) % 360; final long ranaNs = ns > 0 ? ns : e == null ? 0 : e; final int isoPakai = iso > 0 ? iso : i == null ? 0 : i;
+                mengolah = true; g = 0;
+                olah.execute(() -> {
+                    Bitmap h = null; long m = p[0];
+                    try {
+                        kabar.kirim("olah", o("teks", "Menggabungkan " + masuk[0] + " foto"));
+                        boolean lain = putar == 90 || putar == 270; int w = lebar & ~1, t = tinggi & ~1;
+                        h = Bitmap.createBitmap(lain ? t : w, lain ? w : t, Bitmap.Config.ARGB_8888);
+                        String cat = Mesin.malamSelesai(m, malam ? new float[] {1.1f, 1, 1, 1} : new float[] {0.8f, 1, 1, 0.8f}, putar, h);
+                        Mesin.malamHapus(m); m = 0;
+                        if (cat == null) { galat("Foto gagal digabung"); return; }
+                        Sesi s = Sesi.baru(c, malam ? "malam" : "foto"); File f = s.f("hasil.jpg");
+                        if (!Sesi.tulis(h, f, 96)) { s.hapus(); galat("Penyimpanan HP penuh"); return; }
+                        s.taruh("jumlah", masuk[0]); s.taruh("catatan", cat); s.taruh("rana", ranaNs / 1e9); s.taruh("iso", isoPakai); tandai(f, ranaNs / 1e9, isoPakai);
+                        kecilkan(s); simpanGaleri(s, f, "jpg", "image/jpeg"); s.simpan(); Sesi.rapikan(c);
+                        kabar.kirim("hasil", ringkas(s));
+                    } catch (OutOfMemoryError | RuntimeException x) { Log.w(Kamera.LOG, "Foto gagal diolah", x); galat("Foto gagal diolah, memori HP tidak cukup"); }
+                    finally { if (m != 0) Mesin.malamHapus(m); if (h != null) h.recycle(); mengolah = false; kabar.kirim("selesaiOlah", o()); }
+                });
+            } catch (OutOfMemoryError | RuntimeException x) { Log.w(Kamera.LOG, "Foto gagal", x); galat("Foto gagal diambil"); }
+            finally { if (g != 0) Mesin.malamHapus(g); sibuk = false; }
+        });
+    }
+
+    private static Bitmap baca(Image im, Bitmap pakai) {
+        java.nio.ByteBuffer b = im.getPlanes()[0].getBuffer(); byte[] d = new byte[b.remaining()]; b.get(d);
+        BitmapFactory.Options q = new BitmapFactory.Options(); q.inMutable = true; q.inBitmap = pakai;
+        try { return BitmapFactory.decodeByteArray(d, 0, d.length, q); } catch (IllegalArgumentException e) { q.inBitmap = null; return BitmapFactory.decodeByteArray(d, 0, d.length, q); }
+    }
+
+    /* ---------- Mode Bintang ---------- */
+
+    /** Memotret terus selama beberapa menit dengan rana panjang, lalu menumpuk semuanya. */
+    void bintang(double menit, int tunda, int pemandangan, int miring) {
+        if (sibuk || mengolah) return;
+        sibuk = true; batal = false;
+        kam.execute(() -> {
+            Sesi s = null; boolean tumpuk = false;
+            try {
+                JSONObject r = rana();
+                if (r == null || !r.optBoolean("bisa")) { galat("Rana panjang belum tersedia"); return; }
+                String id = r.optString("id"); int cara = r.optInt("cara"), iso = Math.min(1600, r.optInt("iso", 1600)); double detik = Math.min(10, r.optDouble("rana", 4));
+                for (int i = tunda; i > 0 && !batal; i--) { kabar.kirim("tunda", o("sisa", i)); tidur(1000); }
+                if (batal) return;
+                k.putarJpeg = 0;
+                if (!k.buka(id)) { galat("Kamera tidak bisa dibuka"); return; }
+                Size u = Kamera.ukuran(k.c, ImageFormat.JPEG, 13_500_000L); CaptureRequest titip = null;
+                if (cara == 3) { CaptureRequest.Builder t = k.paksa(0, (long) (detik * 1e9), iso, true); titip = t == null ? null : t.build(); }
+                if (!k.sesi(null, u, ImageFormat.JPEG, 3, titip)) { galat("Kamera menolak rana panjang"); return; }
+                Integer arah = k.c.get(CameraCharacteristics.SENSOR_ORIENTATION); k.putarJpeg = ((arah == null ? 90 : arah) + miring + 360) % 360;
+                // Foto percobaan menentukan ISO dan rana supaya langit tidak gosong atau terlalu gelap.
+                for (int i = 0; i < 4 && !batal; i++) {
+                    kabar.kirim("atur", o("teks", "Mengukur terang langit"));
+                    Kamera.Hasil h = k.satu(k.paksa(cara, (long) (detik * 1e9), iso, true), (long) (detik * 2500) + 9000);
+                    double t = h.gambar == null ? -1 : Kamera.terangJpeg(h.gambar); h.lepas();
+                    if (t < 0) { if (i == 3 && !batal) { galat("Kamera tidak menjawab"); return; } continue; }
+                    Range<Integer> ri = k.c.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE); int rendah = ri == null ? 100 : ri.getLower(), tinggi = ri == null ? 1600 : ri.getUpper();
+                    if (t > 115 && iso / 2 >= rendah) iso /= 2; else if (t > 115 && detik > 2) detik /= 2; else if (t < 9 && iso * 2 <= Math.min(tinggi, 3200)) iso *= 2; else break;
+                }
+                if (batal) return;
+                s = Sesi.baru(c, "bintang"); s.taruh("pemandangan", pemandangan); s.taruh("rana", detik); s.taruh("iso", iso); s.simpan();
+                int n = Math.max(4, (int) Math.round(menit * 60 / (detik + 0.8))), dapat = 0, salah = 0; long mulai = System.currentTimeMillis();
+                kabar.kirim("mulaiBintang", o("jumlah", n, "rana", detik, "iso", iso));
+                for (int i = 0; i < n && !batal; i++) {
+                    Kamera.Hasil h = k.satu(k.paksa(cara, (long) (detik * 1e9), iso, true), (long) (detik * 2500) + 9000);
+                    if (h.gambar != null && h.galat == null) {
+                        File f = s.f(String.format(Locale.ROOT, "f_%04d.jpg", i));
+                        if (!Kamera.tulisJpeg(h.gambar, f)) { h.lepas(); f.delete(); galat("Penyimpanan HP penuh, memakai foto yang sudah ada"); break; }
+                        salah = 0; dapat++; lihatan(s, Uri.fromFile(f));
+                        kabar.kirim("foto", o("ke", dapat, "dari", n, "sesi", s.id, "sisa", Math.round((System.currentTimeMillis() - mulai) / 1000.0 / (i + 1) * (n - i - 1))));
+                    } else if (!batal && ++salah >= 3) { h.lepas(); galat("Kamera berhenti menjawab"); break; }
+                    h.lepas();
+                }
+                tumpuk = dapat >= 2; if (!tumpuk) { s.hapus(); if (batal) kabar.kirim("batal", o()); }
+            } catch (Exception x) { Log.w(Kamera.LOG, "Mode Bintang gagal", x); galat("Pemotretan gagal"); tumpuk = s != null && s.mentah().size() >= 2; }
+            finally { k.tutup(); sibuk = false; if (!tumpuk) { kabar.kirim("selesaiBintang", o()); nyalakan(); } }
+            if (tumpuk) tumpuk(s.id);
+        });
+    }
+
+    private static void tidur(long ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
+
+    /** Salinan kecil satu foto asli, untuk dilihat saat memotret dan dibandingkan dengan hasilnya. */
+    private void lihatan(Sesi s, Uri u) {
+        Bitmap b = Sesi.baca(c, u, 2, null); if (b == null) return; int p = Sesi.arah(c, u);
+        if (p != 0) { android.graphics.Matrix m = new android.graphics.Matrix(); m.postRotate(p); Bitmap d = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true); if (d != b) b.recycle(); b = d; }
+        Sesi.tulis(b, s.f("terakhir.jpg"), 85); b.recycle();
+    }
+
+    /* ---------- Menumpuk dan menyunting ---------- */
+
+    void tumpuk(String id) {
+        if (mengolah) return;
+        // Kamera dimatikan selama menumpuk supaya memori dan baterai dipakai untuk mengolah saja.
+        mengolah = menumpuk = true; batalTumpuk = false; kam.execute(k::tutup);
+        olah.execute(() -> {
+            try {
+                Sesi s = Sesi.buka(c, id); if (s == null) { galat("Sesi tidak ditemukan"); return; }
+                kabar.kirim("mulaiTumpuk", o("sesi", id));
+                if (!s.f("terakhir.jpg").exists() && !s.daftarFoto().isEmpty()) lihatan(s, s.daftarFoto().get(0));
+                String e = Tumpuk.jalankan(c, s, new Tumpuk.Kabar() {
+                    @Override public void tulis(String t, int p) { kemajuan(t, p); }
+                    @Override public boolean batal() { return batalTumpuk; }
+                });
+                if (e != null) { kabar.kirim("gagalTumpuk", o("teks", e, "sesi", id)); return; }
+                s.taruh("aturan", new org.json.JSONArray(java.util.Arrays.asList(1, 1, 1, 1, 1)));
+                tandai(s.f("hasil.jpg"), s.info.optDouble("rana", 0) * s.info.optInt("dipakai", 1), s.info.optInt("iso", 0));
+                kecilkan(s); simpanGaleri(s, s.f("hasil.jpg"), "jpg", "image/jpeg"); s.simpan(); Sesi.rapikan(c);
+                kabar.kirim("hasil", ringkas(s));
+            } finally { mengolah = menumpuk = false; kabar.kirim("selesaiOlah", o()); kam.execute(this::nyalakan); }
+        });
+    }
+
+    private static float[] aturan(String j) { float[] v = Tumpuk.BAKU.clone(); try { org.json.JSONArray a = new org.json.JSONArray(j); for (int i = 0; i < 5; i++) v[i] = (float) Math.max(0, Math.min(3, a.optDouble(i, 1))); } catch (JSONException e) { /* pakai bawaan */ } return v; }
+
+    /** Pratinjau cepat saat geseran digerakkan. Permintaan lama dilewati bila sudah ada yang baru. */
+    void pratinjauOlah(String id, String at) {
+        final int no = ++mintaOlah;
+        olah.execute(() -> {
+            if (no != mintaOlah) return;
+            Sesi s = Sesi.buka(c, id); if (s == null) return;
+            int[] u = Mesin.ukuran(s.f("tumpukan.bin").getPath()); int q = Math.max(1, Math.round(Math.max(u[0], u[1]) / 1400f));
+            try { if (Tumpuk.olah(s, aturan(at), q, s.f("coba.jpg"))) kabar.kirim("coba", o("sesi", id, "no", no)); } catch (OutOfMemoryError | RuntimeException e) { galat("Memori HP tidak cukup"); }
+        });
+    }
+
+    void simpanOlah(String id, String at, boolean tiff) {
+        olah.execute(() -> {
+            Sesi s = Sesi.buka(c, id); if (s == null) return;
+            try {
+                if (tiff) {
+                    File f = s.f("hasil.tif"); boolean ok = Mesin.tiff(s.f("tumpukan.bin").getPath(), f.getPath()) && Sesi.keGaleri(c, f, "MhyCam_" + id + ".tif", "image/tiff") != null; f.delete();
+                    if (ok) kabar.kirim("pesan", o("teks", "TIFF 16 bit tersimpan di Pictures, folder MhyCam")); else galat("TIFF gagal disimpan");
+                } else {
+                    if (!Tumpuk.olah(s, aturan(at), 1, s.f("hasil.jpg"))) { galat("Gagal menyimpan"); return; }
+                    tandai(s.f("hasil.jpg"), s.info.optDouble("rana", 0) * s.info.optInt("dipakai", 1), s.info.optInt("iso", 0));
+                    try { s.info.put("aturan", new org.json.JSONArray(at)); } catch (JSONException e) { /* biarkan */ }
+                    kecilkan(s); simpanGaleri(s, s.f("hasil.jpg"), "jpg", "image/jpeg"); s.simpan(); kabar.kirim("tersimpan", ringkas(s));
+                }
+            } catch (OutOfMemoryError | RuntimeException e) { Log.w(Kamera.LOG, "Simpan gagal", e); galat("Memori HP tidak cukup"); }
+            finally { kabar.kirim("selesaiOlah", o()); }
+        });
+    }
+
+    private void kecilkan(Sesi s) {
+        File f = s.f("hasil.jpg"); int[] u = Sesi.ukuran(c, Uri.fromFile(f)); s.taruh("lebar", u[0]); s.taruh("tinggi", u[1]);
+        for (String[] q : new String[][] {{"layar.jpg", "1600", "88"}, {"kecil.jpg", "320", "80"}}) {
+            int paling = Integer.parseInt(q[1]), t = 1; while (Math.max(u[0], u[1]) / (t * 2) >= paling) t *= 2;
+            Bitmap b = Sesi.baca(c, Uri.fromFile(f), t, null); if (b == null) continue;
+            float z = Math.min(1f, paling / (float) Math.max(b.getWidth(), b.getHeight())); Bitmap d = Bitmap.createScaledBitmap(b, Math.max(1, Math.round(b.getWidth() * z)), Math.max(1, Math.round(b.getHeight() * z)), true);
+            Sesi.tulis(d, s.f(q[0]), Integer.parseInt(q[2])); if (d != b) d.recycle(); b.recycle();
+        }
+    }
+
+    private void simpanGaleri(Sesi s, File f, String akhiran, String jenis) {
+        Uri u = Sesi.keGaleri(c, f, "MhyCam_" + s.id + "_" + new SimpleDateFormat("HHmmss", Locale.ROOT).format(new Date()) + "." + akhiran, jenis);
+        if (u == null) galat("Hasil ada di aplikasi tapi gagal masuk galeri"); else s.taruh("galeri", u.toString());
+    }
+
+    private void tandai(File f, double rana, int iso) {
+        try {
+            ExifInterface e = new ExifInterface(f.getPath());
+            e.setAttribute(ExifInterface.TAG_SOFTWARE, "MhyCam"); e.setAttribute(ExifInterface.TAG_MAKE, Build.MANUFACTURER); e.setAttribute(ExifInterface.TAG_MODEL, Build.MODEL);
+            e.setAttribute(ExifInterface.TAG_DATETIME, new SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.ROOT).format(new Date()));
+            if (rana > 0) e.setAttribute(ExifInterface.TAG_EXPOSURE_TIME, String.valueOf(rana));
+            if (iso > 0) e.setAttribute(ExifInterface.TAG_ISO_SPEED_RATINGS, String.valueOf(iso));
+            e.saveAttributes();
+        } catch (IOException | RuntimeException x) { Log.w(Kamera.LOG, "Keterangan foto tidak tertulis", x); }
+    }
+
+    JSONObject ringkas(Sesi s) {
+        JSONObject j = o("sesi", s.id, "ada", s.f("hasil.jpg").exists(), "satu", s.f("terakhir.jpg").exists(), "tumpukan", s.f("tumpukan.bin").exists(), "mentah", s.daftarFoto().size(), "versi", s.f("layar.jpg").lastModified());
+        try { java.util.Iterator<String> i = s.info.keys(); while (i.hasNext()) { String q = i.next(); if (!q.equals("foto")) j.put(q, s.info.get(q)); } } catch (JSONException e) { /* tidak mungkin */ }
+        return j;
+    }
+
+    /* ---------- Uji rana ---------- */
+
+    void ujiRana() {
+        if (sibuk) return;
+        sibuk = true; batal = false;
+        kam.execute(() -> {
+            JSONObject h = null;
+            try { uji = new UjiRana(k, (s, p) -> kabar.kirim("uji", o("teks", s, "persen", p))); h = uji.jalankan(); if (h.optBoolean("selesai")) pref.edit().putString("rana", h.toString()).apply(); }
+            catch (Exception e) { Log.w(Kamera.LOG, "Uji rana gagal", e); }
+            finally { uji = null; k.tutup(); sibuk = false; }
+            if (h == null) galat("Pemeriksaan kamera gagal"); else if (!h.optBoolean("selesai")) h = o("selesai", false);
+            kabar.kirim("ujiSelesai", h == null ? o("selesai", false) : h);
+            nyalakan();
+        });
+    }
+
+    void tutup() { keBelakang(); kam.execute(k::selesai); kam.shutdown(); olah.shutdown(); }
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MhyCam</string>
+    <string name="nama_layanan">MhyCam tekan otomatis</string>
+    <string name="isi_layanan">Menekan tombol foto di kamera bawaan HP berulang kali selama beberapa menit untuk foto Bima Sakti. Hanya bekerja di aplikasi kamera bawaan dan hanya setelah kamu menekan Mulai. Boleh dimatikan lagi setelah selesai.</string>
+</resources>

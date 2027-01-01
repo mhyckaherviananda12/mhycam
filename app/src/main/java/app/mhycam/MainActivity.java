@@ -1,0 +1,216 @@
+package app.mhycam;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ComponentName;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.SurfaceTexture;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.provider.Settings;
+import android.view.OrientationEventListener;
+import android.view.TextureView;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.webkit.ConsoleMessage;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import java.io.ByteArrayInputStream;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/** Satu layar. Gambar kamera di bawah, antarmuka web tembus pandang di atasnya. */
+public final class MainActivity extends Activity implements TextureView.SurfaceTextureListener {
+    private static final String ASAL = "https://appassets.androidplatform.net/";
+    private static final int PILIH = 7, IZIN_KAMERA = 1, IZIN_FOTO = 2;
+    private TextureView kaca;
+    private WebView web;
+    private Kerja kerja;
+    private OrientationEventListener miring;
+    private volatile int derajat;
+    private boolean siap;
+    private final List<String> tertunda = new ArrayList<>();
+    private int atas, bawah;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        try { BuildConfigLokal.VERSI = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { /* tidak mungkin */ }
+        Window w = getWindow();
+        w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        kerja = new Kerja(this, (j, o) -> kirim("kabar", "\"" + j + "\"," + o));
+        FrameLayout f = new FrameLayout(this); f.setBackgroundColor(0xFF000000);
+        kaca = new TextureView(this); kaca.setSurfaceTextureListener(this); f.addView(kaca, new FrameLayout.LayoutParams(1, 1));
+        web = new WebView(this); web.setBackgroundColor(0); siapkanWeb(); f.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(f);
+        f.setOnApplyWindowInsetsListener((v, i) -> { float d = getResources().getDisplayMetrics().density; atas = Math.round(i.getSystemWindowInsetTop() / d); bawah = Math.round(i.getSystemWindowInsetBottom() / d); kirim("tepi", atas + "," + bawah); return i; });
+        miring = new OrientationEventListener(this) { @Override public void onOrientationChanged(int o) { if (o >= 0) derajat = (o + 45) / 90 * 90 % 360; } };
+        web.loadUrl(ASAL + "assets/index.html");
+        terima(getIntent());
+    }
+
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); terima(i); }
+
+    /** Kembali dari kamera bawaan dengan membawa sesi yang siap ditumpuk. Sesi hanya dicari di folder aplikasi sendiri. */
+    private void terima(Intent i) {
+        if (i == null) return;
+        String s = i.getStringExtra("sesi"), t = i.getStringExtra("sebab"); i.removeExtra("sesi"); i.removeExtra("sebab");
+        if (s != null && Sesi.buka(this, s) != null) kirim("kabar", "\"kembali\"," + Kerja.o("sesi", s)); else if (t != null) kirim("kabar", "\"galat\"," + Kerja.o("teks", t));
+    }
+
+    @Override protected void onResume() { super.onResume(); if (miring.canDetectOrientation()) miring.enable(); kerja.keDepan(); web.onResume(); kirim("kabar", "\"segar\",{}"); }
+    @Override protected void onPause() { miring.disable(); kerja.keBelakang(); super.onPause(); }
+    @Override protected void onDestroy() { kerja.tutup(); web.destroy(); super.onDestroy(); }
+    @Override public void onBackPressed() { web.evaluateJavascript("window.kembali?window.kembali():false", v -> { if (!"true".equals(v)) moveTaskToBack(true); }); }
+
+    private void kirim(String fungsi, String isi) {
+        String s = "window." + fungsi + "&&window." + fungsi + "(" + isi.replace("\u2028", " ").replace("\u2029", " ") + ")";
+        runOnUiThread(() -> { if (siap) web.evaluateJavascript(s, null); else tertunda.add(s); });
+    }
+
+    /* ---------- Gambar kamera ---------- */
+
+    private void luruskan() {
+        // Hanya perlu bila layar bawaan perangkat bukan tegak, misalnya tablet.
+        int r = getWindowManager().getDefaultDisplay().getRotation(), w = kaca.getWidth(), h = kaca.getHeight(); if (w == 0 || h == 0) return;
+        Matrix m = new Matrix();
+        if (r == 1 || r == 3) { m.postScale((float) h / w, (float) w / h, w / 2f, h / 2f); m.postRotate(r == 1 ? -90 : 90, w / 2f, h / 2f); } else if (r == 2) m.postRotate(180, w / 2f, h / 2f);
+        kaca.setTransform(m);
+    }
+    @Override public void onSurfaceTextureAvailable(SurfaceTexture s, int w, int h) { luruskan(); kerja.permukaan(s); }
+    @Override public void onSurfaceTextureSizeChanged(SurfaceTexture s, int w, int h) { luruskan(); }
+    @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture s) { kerja.permukaan(null); return true; }
+    @Override public void onSurfaceTextureUpdated(SurfaceTexture s) { }
+
+    /* ---------- Halaman antarmuka ---------- */
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private void siapkanWeb() {
+        WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER); web.setHapticFeedbackEnabled(false); web.setOnLongClickListener(v -> true);
+        WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0);
+        web.addJavascriptInterface(new Jembatan(), "Android");
+        web.setWebChromeClient(new WebChromeClient() { @Override public boolean onConsoleMessage(ConsoleMessage m) { android.util.Log.i(Kamera.LOG, "layar " + m.message() + " " + m.lineNumber()); return true; } });
+        web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return sajikan(r.getUrl()); }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !r.getUrl().toString().startsWith(ASAL); }
+            @Override public void onPageFinished(WebView v, String u) { siap = true; kirim("tepi", atas + "," + bawah); for (String t : tertunda) v.evaluateJavascript(t, null); tertunda.clear(); }
+            @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) { recreate(); return true; }
+        });
+    }
+
+    /** Semua isi halaman datang dari dalam aplikasi. Selain itu dijawab kosong, jadi tidak ada yang keluar ke internet. */
+    private WebResourceResponse sajikan(Uri u) {
+        List<String> p = u.getPathSegments(); InputStream i = null; String jenis = "text/plain"; String n = u.getLastPathSegment(); if (n == null) n = "";
+        try {
+            if ("appassets.androidplatform.net".equals(u.getHost()) && p.size() >= 2) {
+                if ("assets".equals(p.get(0))) i = getAssets().open(String.join("/", p.subList(1, p.size())));
+                else if ("sesi".equals(p.get(0)) && p.size() == 3 && n.matches("[a-z]+\\.jpg")) { Sesi s = Sesi.buka(this, p.get(1)); if (s != null) i = new FileInputStream(s.f(n)); }
+            }
+        } catch (IOException e) { i = null; }
+        jenis = n.endsWith(".html") ? "text/html" : n.endsWith(".css") ? "text/css" : n.endsWith(".js") ? "text/javascript" : n.endsWith(".jpg") ? "image/jpeg" : n.endsWith(".svg") ? "image/svg+xml" : n.endsWith(".woff2") ? "font/woff2" : jenis;
+        Map<String, String> h = new HashMap<>(); h.put("Cache-Control", "no-store");
+        return i == null ? new WebResourceResponse("text/plain", "utf-8", 404, "Tidak ada", h, new ByteArrayInputStream(new byte[0])) : new WebResourceResponse(jenis, jenis.startsWith("text") ? "utf-8" : null, 200, "OK", h, i);
+    }
+
+    private boolean boleh(String s) { return checkSelfPermission(s) == PackageManager.PERMISSION_GRANTED; }
+    private static String izinFoto() { return Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_IMAGES : Manifest.permission.READ_EXTERNAL_STORAGE; }
+
+    @Override public void onRequestPermissionsResult(int k, String[] p, int[] r) {
+        super.onRequestPermissionsResult(k, p, r);
+        boolean ok = r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED;
+        if (k == IZIN_KAMERA && ok) kerja.keDepan();
+        kirim("kabar", "\"izin\"," + Kerja.o("jenis", k == IZIN_KAMERA ? "kamera" : "foto", "boleh", ok, "tanyaLagi", p.length > 0 && shouldShowRequestPermissionRationale(p[0])));
+    }
+
+    @Override protected void onActivityResult(int k, int hasil, Intent d) {
+        super.onActivityResult(k, hasil, d);
+        if (k != PILIH || hasil != RESULT_OK || d == null) return;
+        List<Uri> l = new ArrayList<>(); ClipData c = d.getClipData(); if (c != null) for (int i = 0; i < c.getItemCount(); i++) l.add(c.getItemAt(i).getUri()); else if (d.getData() != null) l.add(d.getData());
+        if (l.size() < 2) { kirim("kabar", "\"galat\"," + Kerja.o("teks", "Pilih paling sedikit dua foto")); return; }
+        JSONArray a = new JSONArray(); for (Uri u : l) { try { getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (SecurityException e) { /* izinnya cukup untuk sekarang */ } a.put(u.toString()); }
+        Sesi s = Sesi.baru(this, "bintang"); s.taruh("foto", a); s.taruh("lewat", "galeri"); s.simpan(); kerja.tumpuk(s.id);
+    }
+
+    private boolean layananHidup() {
+        if (LayananTekan.hidup()) return true;
+        String s = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        return s != null && s.contains(new ComponentName(this, LayananTekan.class).flattenToString());
+    }
+
+    /* ---------- Jembatan ke halaman ---------- */
+
+    private final class Jembatan {
+        @JavascriptInterface public String keadaan() {
+            JSONObject r = kerja.rana(); boolean pabrik; try { getPackageManager().getPackageInfo(LayananTekan.paket(MainActivity.this), 0); pabrik = true; } catch (PackageManager.NameNotFoundException e) { pabrik = false; }
+            return Kerja.o("kamera", boleh(Manifest.permission.CAMERA), "foto", boleh(izinFoto()), "layanan", layananHidup(), "pabrik", pabrik, "rana", r, "versi", BuildConfigLokal.VERSI, "hp", Build.MODEL, "sibuk", kerja.sedangSibuk()).toString();
+        }
+        @JavascriptInterface public void izinKamera() { runOnUiThread(() -> requestPermissions(new String[] {Manifest.permission.CAMERA}, IZIN_KAMERA)); }
+        @JavascriptInterface public void izinFoto() { runOnUiThread(() -> requestPermissions(new String[] {MainActivity.izinFoto()}, IZIN_FOTO)); }
+        @JavascriptInterface public void setelanAplikasi() { buka(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); }
+        @JavascriptInterface public void setelanLayanan() { buka(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
+        private void buka(Intent i) { runOnUiThread(() -> { try { startActivity(i); } catch (RuntimeException e) { /* tidak ada */ } }); }
+
+        /** Letak gambar kamera di layar, dalam satuan CSS. */
+        @JavascriptInterface public void bidang(float x, float y, float w, float h) {
+            runOnUiThread(() -> { float d = getResources().getDisplayMetrics().density; FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(Math.round(w * d), Math.round(h * d)); l.leftMargin = Math.round(x * d); l.topMargin = Math.round(y * d); kaca.setLayoutParams(l); });
+        }
+        @JavascriptInterface public void tampilkanKaca(boolean v) { runOnUiThread(() -> kaca.setAlpha(v ? 1f : 0f)); }
+        @JavascriptInterface public void sentuh(float x, float y) { kerja.sentuh(x, y); }
+        @JavascriptInterface public void perbesar(float z) { kerja.perbesar(z); }
+        @JavascriptInterface public void jepret(boolean malam, boolean statis) { kerja.jepret(malam, statis, derajat); }
+        @JavascriptInterface public void bintang(double menit, int tunda, int pemandangan) { kerja.bintang(menit, tunda, pemandangan, derajat); }
+        @JavascriptInterface public void berhenti() { kerja.berhenti(); }
+        @JavascriptInterface public void ujiRana() { kerja.ujiRana(); }
+        @JavascriptInterface public boolean kameraBawaan(int jumlah, int detik, int pemandangan) { return LayananTekan.siapkan(Math.max(2, Math.min(200, jumlah)), Math.max(1, Math.min(30, detik)), pemandangan); }
+
+        @JavascriptInterface public void pilihGaleri() {
+            runOnUiThread(() -> { Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true); try { startActivityForResult(i, PILIH); } catch (RuntimeException e) { kirim("kabar", "\"galat\"," + Kerja.o("teks", "Pemilih foto tidak ada")); } });
+        }
+        @JavascriptInterface public String daftar() { JSONArray a = new JSONArray(); for (Sesi s : Sesi.semua(MainActivity.this)) a.put(kerja.ringkas(s)); return a.toString(); }
+        @JavascriptInterface public void tumpuk(String id) { kerja.tumpuk(id); }
+        @JavascriptInterface public void coba(String id, String aturan) { kerja.pratinjauOlah(id, aturan); }
+        @JavascriptInterface public void simpan(String id, String aturan, boolean tiff) { kerja.simpanOlah(id, aturan, tiff); }
+        @JavascriptInterface public void hapus(String id) { Sesi s = Sesi.buka(MainActivity.this, id); if (s != null) s.hapus(); }
+        @JavascriptInterface public void bagikan(String id) {
+            Sesi s = Sesi.buka(MainActivity.this, id); String u = s == null ? "" : s.info.optString("galeri"); if (u.isEmpty()) return;
+            buka(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, Uri.parse(u)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Bagikan foto"));
+        }
+        @JavascriptInterface public void bukaGaleri(String id) { Sesi s = Sesi.buka(MainActivity.this, id); String u = s == null ? "" : s.info.optString("galeri"); if (!u.isEmpty()) buka(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(u), "image/jpeg").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); }
+        @JavascriptInterface public void bagikanLaporan() { JSONObject r = kerja.rana(); if (r != null) buka(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, r.optString("laporan")), "Bagikan laporan")); }
+        @JavascriptInterface public void getar(int ms) { Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE); if (v != null) v.vibrate(VibrationEffect.createOneShot(Math.max(1, Math.min(200, ms)), VibrationEffect.DEFAULT_AMPLITUDE)); }
+
+        /** Layar merah dan redup supaya mata tetap terbiasa gelap. */
+        @JavascriptInterface public void merah(boolean v) {
+            runOnUiThread(() -> {
+                Paint p = null; if (v) { p = new Paint(); p.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(new float[] {0.3f, 0.5f, 0.2f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0}))); }
+                kaca.setLayerType(View.LAYER_TYPE_HARDWARE, p);
+                WindowManager.LayoutParams l = getWindow().getAttributes(); l.screenBrightness = v ? 0.03f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE; getWindow().setAttributes(l);
+            });
+        }
+    }
+}

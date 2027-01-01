@@ -1,0 +1,9 @@
+.gradle/
+build/
+.cxx/
+local.properties
+uji-lokal/
+node_modules/
+test-out/
+*.apk
+!app/kunci.jks

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MhyCam</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/diag.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fmerah" color-interpolation-filters="sRGB"><feColorMatrix values=".3 .55 .15 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter></svg>
+
+<main id="kamera" class="layar tampil">
+  <header>
+    <button class="ikon" id="bSetelan" aria-label="Setelan"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></button>
+    <p id="ket"></p>
+    <button class="ikon" id="bMerah" aria-label="Layar merah" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+  </header>
+  <div id="ruang"><div id="bidang">
+    <img id="terakhir" alt="" hidden>
+    <i id="fokus"></i>
+    <p id="kapan" hidden></p>
+    <div id="zum"><button data-z="1" class="ya">1</button><button data-z="2">2</button><button data-z="4">4</button></div>
+    <div id="izin" hidden><p>MhyCam butuh izin kamera</p><button class="utama" id="bIzin">Beri izin</button></div>
+  </div></div>
+  <div id="kendali">
+    <div id="pilihan">
+      <div data-untuk="malam" class="baris"><button class="cip" id="cTripod" aria-pressed="false">HP di tripod</button></div>
+      <div data-untuk="bintang" class="baris"><div class="ruas" id="rMenit"><button data-m="2">2 menit</button><button data-m="5">5 menit</button><button data-m="10">10 menit</button></div><button class="cip" id="cTanah" aria-pressed="true">Ada pemandangan</button></div>
+    </div>
+    <div id="status" hidden><b id="sBesar"></b><span id="sKecil"></span></div>
+    <nav id="mode"><button data-mode="foto">Foto</button><button data-mode="malam">Malam</button><button data-mode="bintang">Bintang</button></nav>
+    <div id="rana">
+      <button id="bAlbum" aria-label="Hasil foto"><img alt="" id="iAlbum" hidden></button>
+      <div id="picu"><canvas id="jejak" width="264" height="264"></canvas><button id="bRana" aria-label="Ambil foto"></button></div>
+      <button class="ikon besar" id="bGabung" aria-label="Gabungkan foto dari galeri"><svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="13" height="13" rx="2"/><path d="M7.5 7.5v-2a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/></svg></button>
+    </div>
+  </div>
+</main>
+
+<section id="hasil" class="layar">
+  <header><button class="ikon" data-kembali aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p id="hKet"></p>
+    <button class="ikon" id="bBagi" aria-label="Bagikan"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v6.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12"/></svg></button></header>
+  <div id="bingkai"><img id="gambar" alt="Hasil foto"><span id="tanda" hidden>Satu foto asli</span></div>
+  <div id="sunting"></div>
+  <footer id="aksi"><button class="datar" id="bHapus">Hapus</button><button class="datar" id="bGaleri">Galeri</button><button class="datar" id="bTiff">TIFF</button><button class="utama" id="bSimpan">Simpan</button></footer>
+</section>
+
+<section id="album" class="layar">
+  <header><button class="ikon" data-kembali aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p>Hasil</p><span class="ikon"></span></header>
+  <div class="gulung"><div id="kisi"></div><p id="kosong" hidden>Belum ada hasil. Foto yang kamu ambil muncul di sini dan di galeri, folder MhyCam.</p>
+  <button class="lebar" id="bGabung2">Gabungkan foto dari galeri</button></div>
+</section>
+
+<section id="setelan" class="layar">
+  <header><button class="ikon" data-kembali aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p>Setelan</p><span class="ikon"></span></header>
+  <div class="gulung" id="isiSetelan"></div>
+</section>
+
+<div id="lembar" hidden><div id="isiLembar" role="dialog" aria-modal="true"></div></div>
+<div id="roti" role="status"></div>
+<script src="js/langit.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

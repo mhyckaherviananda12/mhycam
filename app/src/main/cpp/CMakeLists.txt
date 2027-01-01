@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.18)
+project(mhycam CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_library(mhycam SHARED jembatan.cpp bintang.cpp malam.cpp)
+target_compile_options(mhycam PRIVATE -O3 -ffast-math -fno-finite-math-only -Wall -Wno-misleading-indentation)
+target_link_options(mhycam PRIVATE -Wl,-z,max-page-size=16384)
+target_link_libraries(mhycam jnigraphics log)
