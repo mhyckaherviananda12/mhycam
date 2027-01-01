@@ -167,7 +167,7 @@ public final class MainActivity extends Activity implements TextureView.SurfaceT
     private final class Jembatan {
         @JavascriptInterface public String keadaan() {
             JSONObject r = kerja.rana(); boolean pabrik; try { getPackageManager().getPackageInfo(LayananTekan.paket(MainActivity.this), 0); pabrik = true; } catch (PackageManager.NameNotFoundException e) { pabrik = false; }
-            return Kerja.o("kamera", boleh(Manifest.permission.CAMERA), "foto", boleh(izinFoto()), "layanan", layananHidup(), "pabrik", pabrik, "rana", r, "versi", BuildConfigLokal.VERSI, "hp", Build.MODEL, "sibuk", kerja.sedangSibuk()).toString();
+            return Kerja.o("kamera", boleh(Manifest.permission.CAMERA), "foto", boleh(MainActivity.izinFoto()), "layanan", layananHidup(), "pabrik", pabrik, "rana", r, "versi", BuildConfigLokal.VERSI, "hp", Build.MODEL, "sibuk", kerja.sedangSibuk()).toString();
         }
         @JavascriptInterface public void izinKamera() { runOnUiThread(() -> requestPermissions(new String[] {Manifest.permission.CAMERA}, IZIN_KAMERA)); }
         @JavascriptInterface public void izinFoto() { runOnUiThread(() -> requestPermissions(new String[] {MainActivity.izinFoto()}, IZIN_FOTO)); }
