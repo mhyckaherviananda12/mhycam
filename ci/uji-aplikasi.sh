@@ -41,7 +41,7 @@ adb shell "cat /data/local/tmp/setelan.xml | run-as $PKG sh -c 'cat > shared_pre
 adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 6; sambung_devtools >/dev/null 2>&1
 tunggu_js "$(kabar_ada siap)" 30
 js "document.querySelector('[data-mode=bintang]').click();document.querySelector('#rMenit [data-m=\"2\"]').click();document.querySelector('#bRana').click();'ok'" >/dev/null; sleep 1; layar 23_mulai
-js "[].slice.call(document.querySelectorAll('#isiLembar button')).pop().click();'ok'" >/dev/null
+js "[].slice.call(document.querySelectorAll('#isiLembar button')).filter(function(b){return b.textContent==='Mulai'})[0].click();'ok'" >/dev/null
 sleep 2; layar 23_tunda
 tunggu_js "window.catatan.filter(function(x){return x[0]==='foto'}).length>=6" 90 && lulus "foto bintang masuk ($(terakhir mulaiBintang) $(terakhir foto))" || gagal "foto bintang masuk ($(js 'JSON.stringify(window.catatan)'))"
 layar 24_bintang_memotret

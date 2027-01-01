@@ -109,6 +109,17 @@ final class UjiRana {
         StringBuilder v = new StringBuilder(); int n = 0;
         try { for (CaptureRequest.Key<?> q : c.getAvailableCaptureRequestKeys()) if (!q.getName().startsWith("android.")) { v.append(q.getName()).append(' '); n++; } } catch (RuntimeException x) { /* tidak tersedia */ }
         if (n > 0) catat("Kunci khusus pabrik di kamera " + s + " ada " + n + ", " + v);
+        // Keterangan tambahan dari pabrik sering memuat batas rana yang sebenarnya.
+        StringBuilder z = new StringBuilder();
+        try {
+            for (CameraCharacteristics.Key<?> q : c.getKeys()) {
+                if (q.getName().startsWith("android.") || z.length() > 6000) continue;
+                Object x; try { x = c.get(q); } catch (RuntimeException g) { continue; }
+                String n2 = x == null ? "kosong" : x.getClass().isArray() ? java.util.Arrays.deepToString(new Object[] {x}) : String.valueOf(x);
+                z.append(q.getName()).append(' ').append(n2.length() > 140 ? n2.substring(0, 140) : n2).append("; ");
+            }
+        } catch (RuntimeException x) { /* tidak tersedia */ }
+        if (z.length() > 0) catat("Keterangan pabrik kamera " + s + " " + z);
         // Lensa makro dan pengukur jarak dilewati, yang dicoba lensa utama dulu.
         if (belakang && j != null && (long) j.getWidth() * j.getHeight() > 7_000_000L && calon.size() < 6) calon.add(s);
     }
