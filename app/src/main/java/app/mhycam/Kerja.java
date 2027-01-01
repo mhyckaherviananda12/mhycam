@@ -50,7 +50,7 @@ final class Kerja {
     private void galat(String s) { kabar.kirim("galat", o("teks", s)); }
     boolean sedangSibuk() { return sibuk || mengolah; }
 
-    JSONObject rana() { String s = pref.getString("rana", null); try { return s == null ? null : new JSONObject(s); } catch (JSONException e) { return null; } }
+    JSONObject rana() { String s = pref.getString("rana", null); try { if (s == null) return null; JSONObject r = new JSONObject(s); return r.optInt("v") < 2 ? null : r; } catch (JSONException e) { return null; } }
 
     /* ---------- Pratinjau ---------- */
 
@@ -99,18 +99,26 @@ final class Kerja {
                 if (malam && e != null && i != null && r != null && r.optDouble("rana", 0) >= 0.5 && k.id.equals(r.optString("id"))) {
                     // Rana lebih panjang dengan ISO lebih kecil menghasilkan foto malam yang jauh lebih bersih.
                     double cahaya = (double) e * i, mau = Math.min(statis ? Math.min(1, r.optDouble("rana")) * 1e9 : gelap ? 2e8 : 1.25e8, cahaya / 100);
-                    if (mau > e * 1.3) { ns = (long) mau; iso = (int) Math.max(50, Math.min(r.optInt("iso", 3200), cahaya / mau)); n = statis ? 15 : 16; }
+                    // Kalau kamera sudah mentok dan tetap kurang cahaya, kelebihan rana dipakai untuk menerangkan, bukan hanya menurunkan ISO.
+                    double kurang = i >= r.optInt("iso", 3200) * 0.8 ? (statis ? 4 : 2) : 1;
+                    if (mau > e * 1.3) { ns = (long) mau; iso = (int) Math.max(50, Math.min(r.optInt("iso", 3200), kurang * cahaya / mau)); n = statis ? 15 : 16; }
                 }
                 final int banyak = n; final long[] p = {0}; final int lebar = k.baca.getWidth(), tinggi = k.baca.getHeight();
                 p[0] = g = Mesin.malamBaru(lebar, tinggi);
                 kabar.kirim("jepret", o("jumlah", n, "lama", Math.max(900, n * (ns > 0 ? ns / 1e6 : 60))));
                 final boolean jpg = format == ImageFormat.JPEG; final int[] masuk = {0}; final Bitmap[] b = {null};
-                int dapat = k.rentetan(n, ns, iso, r == null ? 0 : Math.max(0, r.optInt("cara")), (ke, im, h) -> {
+                Kamera.SaatFoto terima = (ke, im, h) -> {
                     boolean ok;
                     if (jpg) { b[0] = baca(im, b[0]); ok = b[0] != null && Mesin.malamBitmap(p[0], b[0]); }
                     else { Image.Plane[] q = im.getPlanes(); ok = Mesin.malamYuv(p[0], q[0].getBuffer(), q[0].getRowStride(), q[1].getBuffer(), q[2].getBuffer(), q[1].getRowStride(), q[1].getPixelStride()); }
                     if (ok) { masuk[0]++; kabar.kirim("foto", o("ke", masuk[0], "dari", banyak)); }
-                }, 12_000 + n * Math.max(900, ns / 1_000_000L * 2));
+                };
+                int dapat = k.rentetan(n, ns, iso, r == null ? 0 : Math.max(0, r.optInt("cara")), terima, 12_000 + n * Math.max(900, ns / 1_000_000L * 2));
+                if (ns > 0 && masuk[0] < 2) {
+                    // Rana paksa ditolak di susunan ini, jadi diulang dengan pengatur otomatis.
+                    Log.w(Kamera.LOG, "Rana paksa gagal di Mode Malam"); k.batalkan(); Mesin.malamHapus(p[0]); masuk[0] = 0; ns = 0; iso = 0; p[0] = g = Mesin.malamBaru(lebar, tinggi);
+                    dapat = k.rentetan(n, 0, 0, 0, terima, 12_000 + n * 900L);
+                }
                 if (b[0] != null) b[0].recycle();
                 if (masuk[0] < 2) {
                     if (!jpg && depan) { pref.edit().putBoolean("tanpaYuv", true).apply(); k.tutup(); nyalakan(); galat("Kamera menolak foto mentah. Cara lain sudah disiapkan, coba tekan sekali lagi"); }
@@ -168,29 +176,38 @@ final class Kerja {
                 if (cara == 3) { CaptureRequest.Builder t = k.paksa(0, (long) (detik * 1e9), iso, true); titip = t == null ? null : t.build(); }
                 if (!k.sesi(null, u, ImageFormat.JPEG, 3, titip)) { galat("Kamera menolak rana panjang"); return; }
                 Integer arah = k.c.get(CameraCharacteristics.SENSOR_ORIENTATION); k.putarJpeg = ((arah == null ? 90 : arah) + miring + 360) % 360;
-                // Foto percobaan menentukan ISO dan rana supaya langit tidak gosong atau terlalu gelap.
-                for (int i = 0; i < 4 && !batal; i++) {
-                    kabar.kirim("atur", o("teks", "Mengukur terang langit"));
-                    Kamera.Hasil h = k.satu(k.paksa(cara, (long) (detik * 1e9), iso, true), (long) (detik * 2500) + 9000);
-                    double t = h.gambar == null ? -1 : Kamera.terangJpeg(h.gambar); h.lepas();
-                    if (t < 0) { if (i == 3 && !batal) { galat("Kamera tidak menjawab"); return; } continue; }
-                    Range<Integer> ri = k.c.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE); int rendah = ri == null ? 100 : ri.getLower(), tinggi = ri == null ? 1600 : ri.getUpper();
-                    if (t > 115 && iso / 2 >= rendah) iso /= 2; else if (t > 115 && detik > 2) detik /= 2; else if (t < 9 && iso * 2 <= Math.min(tinggi, 3200)) iso *= 2; else break;
-                }
+                Range<Integer> ri = k.c.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE); int rendah = ri == null ? 100 : ri.getLower();
+                // Foto percobaan singkat menentukan ISO dan rana supaya langit tidak gosong.
+                kabar.kirim("atur", o("teks", "Mengukur terang langit"));
+                double coba = Math.min(2, detik); Kamera.Hasil h = k.satu(k.paksa(cara, (long) (coba * 1e9), iso, true), 20_000);
+                double t = h.gambar == null ? -1 : Kamera.rataJpeg(h.gambar)[3]; h.lepas();
                 if (batal) return;
+                if (t < 0) { galat("Kamera tidak menjawab"); return; }
+                double linear = Math.pow(t / 255, 2.2) * detik / coba;
+                if (linear > 0.16) { double kurang = 0.1 / linear; int baru = (int) Math.max(rendah, iso * kurang); kurang *= (double) iso / baru; iso = baru; if (kurang < 0.9) detik = Math.max(0.1, detik * kurang); }
                 s = Sesi.baru(c, "bintang"); s.taruh("pemandangan", pemandangan); s.taruh("rana", detik); s.taruh("iso", iso); s.simpan();
-                int n = Math.max(4, (int) Math.round(menit * 60 / (detik + 0.8))), dapat = 0, salah = 0; long mulai = System.currentTimeMillis();
-                kabar.kirim("mulaiBintang", o("jumlah", n, "rana", detik, "iso", iso));
-                for (int i = 0; i < n && !batal; i++) {
-                    Kamera.Hasil h = k.satu(k.paksa(cara, (long) (detik * 1e9), iso, true), (long) (detik * 2500) + 9000);
-                    if (h.gambar != null && h.galat == null) {
-                        File f = s.f(String.format(Locale.ROOT, "f_%04d.jpg", i));
-                        if (!Kamera.tulisJpeg(h.gambar, f)) { h.lepas(); f.delete(); galat("Penyimpanan HP penuh, memakai foto yang sudah ada"); break; }
-                        salah = 0; dapat++; lihatan(s, Uri.fromFile(f));
-                        kabar.kirim("foto", o("ke", dapat, "dari", n, "sesi", s.id, "sisa", Math.round((System.currentTimeMillis() - mulai) / 1000.0 / (i + 1) * (n - i - 1))));
-                    } else if (!batal && ++salah >= 3) { h.lepas(); galat("Kamera berhenti menjawab"); break; }
-                    h.lepas();
+                final int n = Math.max(4, (int) Math.round(menit * 60 / (detik + 0.05))); int dapat = 0; long mulai = System.currentTimeMillis();
+                kabar.kirim("mulaiBintang", o("jumlah", n, "rana", detik, "iso", iso, "awal", Math.round(detik + coba * 3)));
+                final java.util.concurrent.LinkedBlockingQueue<File> jadi = new java.util.concurrent.LinkedBlockingQueue<>(); final java.util.concurrent.atomic.AtomicInteger gagal = new java.util.concurrent.atomic.AtomicInteger(); final Sesi ini = s;
+                k.terus(k.pakai(k.paksa(cara, (long) (detik * 1e9), iso, true)), n, (ke, g) -> {
+                    File f = ini.f(String.format(Locale.ROOT, "f_%04d.jpg", ke)); if (Kamera.tulisJpeg(g, f)) { jadi.add(f); return true; } f.delete(); gagal.addAndGet(1000); return false;
+                }, gagal);
+                long akhir = System.currentTimeMillis(), pertama = 0; double batas = (detik + coba) * 4000 + 15_000;
+                while (dapat < n && !batal) {
+                    File f = null; try { f = jadi.poll(400, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }
+                    long kini = System.currentTimeMillis();
+                    if (f == null) {
+                        if (gagal.get() >= 1000) { galat("Penyimpanan HP penuh, memakai foto yang sudah ada"); break; }
+                        if (gagal.get() >= 100 || kini - akhir > batas) { galat("Kamera berhenti menjawab"); break; }
+                        continue;
+                    }
+                    akhir = kini; dapat++; if (pertama == 0) pertama = kini; lihatan(s, Uri.fromFile(f));
+                    double tiap = dapat > 1 ? (kini - pertama) / 1000.0 / (dapat - 1) : detik;
+                    int dari = (int) Math.min(n, Math.max(dapat, dapat + Math.round((menit * 60 - (kini - pertama) / 1000.0) / Math.max(0.05, tiap))));
+                    kabar.kirim("foto", o("ke", dapat, "dari", dari, "sesi", s.id, "sisa", Math.max(0, Math.round((dari - dapat) * tiap))));
+                    if (dapat >= dari && dapat >= 4) break;
                 }
+                k.batalkan(); s.taruh("lama", (System.currentTimeMillis() - mulai) / 1000);
                 tumpuk = dapat >= 2; if (!tumpuk) { s.hapus(); if (batal) kabar.kirim("batal", o()); }
             } catch (Exception x) { Log.w(Kamera.LOG, "Mode Bintang gagal", x); galat("Pemotretan gagal"); tumpuk = s != null && s.mentah().size() >= 2; }
             finally { k.tutup(); sibuk = false; if (!tumpuk) { kabar.kirim("selesaiBintang", o()); nyalakan(); } }

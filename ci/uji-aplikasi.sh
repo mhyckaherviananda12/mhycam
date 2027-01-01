@@ -34,7 +34,7 @@ sleep 3
 
 # Kamera emulator hanya sanggup rana 0,3 detik, jadi alur Mode Bintang diuji dengan rana pendek
 ID=$(grep -oE "^Kamera [0-9]+ belakang|nKamera [0-9]+ belakang" "$OUT/laporan-rana.txt" | grep -oE "[0-9]+" | head -1)
-printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name="rana">{&quot;bisa&quot;:true,&quot;id&quot;:&quot;%s&quot;,&quot;cara&quot;:0,&quot;rana&quot;:0.25,&quot;iso&quot;:1600}</string></map>\n' "$ID" > /tmp/setelan.xml
+printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name="rana">{&quot;v&quot;:2,&quot;bisa&quot;:true,&quot;id&quot;:&quot;%s&quot;,&quot;cara&quot;:0,&quot;rana&quot;:0.25,&quot;iso&quot;:1600}</string></map>\n' "$ID" > /tmp/setelan.xml
 adb push /tmp/setelan.xml /data/local/tmp/setelan.xml >/dev/null; adb shell chmod 666 /data/local/tmp/setelan.xml
 adb shell am force-stop $PKG
 adb shell "cat /data/local/tmp/setelan.xml | run-as $PKG sh -c 'cat > shared_prefs/setelan.xml'"

@@ -96,7 +96,7 @@
   function tombolBawaan() { var b = el('button', 'teks', 'Pakai kamera bawaan saja'); b.onclick = lewatBawaan; return b; }
   function tanyaUji(terus) {
     lanjut = terus;
-    lembar([el('h2', '', 'Periksa kamera dulu'), el('p', '', 'MhyCam mencoba semua cara membuka rana panjang di HP ini dan mengukur mana yang berhasil. Cukup sekali, lamanya sekitar dua menit. Taruh HP di meja dan jangan pindah aplikasi.'),
+    lembar([el('h2', '', 'Periksa kamera dulu'), el('p', '', 'MhyCam mencoba semua cara membuka rana panjang di HP ini dan mengukur mana yang berhasil. Cukup sekali, lamanya sekitar satu menit. Sandarkan HP menghadap ruangan yang lampunya menyala, jangan ditelungkupkan, dan jangan pindah aplikasi.'),
       deret([['Nanti', tutupLembar], ['Periksa', function () {
         var p = el('p', '', 'Membuka kamera'), m = el('div', 'maju'), i = el('i'); p.id = 'teksUji'; i.id = 'majuUji'; m.appendChild(i);
         lembar([el('h2', '', 'Memeriksa kamera'), m, p, deret([['Berhenti', function () { A.berhenti(); }]])]); A.ujiRana();
@@ -193,7 +193,7 @@
     olah: function (o) { status('Mengolah', o.teks); },
     tunda: function (o) { status(String(o.sisa), 'Lepaskan HP sekarang'); A.getar(o.sisa === 1 ? 60 : 12); },
     atur: function (o) { status(o.teks, 'HP jangan disentuh'); },
-    mulaiBintang: function (o) { jejak(0); status('0 dari ' + o.jumlah + ' foto', 'Rana ' + String(o.rana).replace('.', ',') + ' detik, ISO ' + o.iso); },
+    mulaiBintang: function (o) { jejak(0); status('0 dari ' + o.jumlah + ' foto', 'Rana ' + rana(o.rana) + ', ISO ' + o.iso + '. Foto pertama sekitar ' + Math.max(1, o.awal || 1) + ' detik lagi'); },
     batal: function () { roti('Dibatalkan'); }, selesaiBintang: function () { if (kerja === 'bintang') bekerja(null); },
     mulaiTumpuk: function (o) { tutupLembar(); layar('kamera'); bekerja('tumpuk'); status('Menumpuk', 'Menyiapkan'); var t = $('#terakhir'); t.src = '/sesi/' + o.sesi + '/terakhir.jpg?v=t'; t.hidden = false; },
     kemajuan: function (o) { if (kerja !== 'tumpuk') return; jejak(o.persen / 100); status(o.persen + ' persen', o.teks); },

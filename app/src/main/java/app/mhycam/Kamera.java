@@ -203,6 +203,12 @@ final class Kamera {
             isi(b, CaptureRequest.LENS_FOCUS_DISTANCE, 0f);
             if (cara != 2) isi(b, CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_DAYLIGHT);
             isi(b, CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_OFF);
+        } else if (cara != 2) { isi(b, CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_AUTO); isi(b, CaptureRequest.CONTROL_AWB_LOCK, true); }
+        TotalCaptureResult a = akhir;
+        if (cara == 2 && a != null && a.get(CaptureResult.COLOR_CORRECTION_GAINS) != null && a.get(CaptureResult.COLOR_CORRECTION_TRANSFORM) != null) {
+            // Semua pengatur otomatis mati di cara ini, jadi warnanya dititipkan dari gambar pratinjau. Tanpa ini fotonya kehijauan.
+            isi(b, CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_OFF); isi(b, CaptureRequest.COLOR_CORRECTION_MODE, CameraMetadata.COLOR_CORRECTION_MODE_TRANSFORM_MATRIX);
+            isi(b, CaptureRequest.COLOR_CORRECTION_GAINS, a.get(CaptureResult.COLOR_CORRECTION_GAINS)); isi(b, CaptureRequest.COLOR_CORRECTION_TRANSFORM, a.get(CaptureResult.COLOR_CORRECTION_TRANSFORM));
         }
         mentah(b, jauh);
         isi(b, CaptureRequest.JPEG_QUALITY, (byte) 98);
@@ -338,16 +344,43 @@ final class Kamera {
         return ke[0];
     }
 
+    /** Permintaan siap kirim dengan tujuan foto yang sedang terbuka. */
+    CaptureRequest pakai(CaptureRequest.Builder b) { b.addTarget(baca.getSurface()); return b.build(); }
+
+    interface Terima { boolean foto(int ke, Image g); }
+
+    /**
+     * Memotret terus tanpa jeda. Kamera baru memakai setelan baru setelah tiga foto lewat, jadi antreannya dijaga selalu terisi
+     * supaya rana berikutnya langsung membuka. Kalau diminta satu per satu, tiap foto menunggu empat kali lebih lama.
+     */
+    void terus(final CaptureRequest q, final int n, final Terima t, final java.util.concurrent.atomic.AtomicInteger gagal) throws CameraAccessException {
+        final int[] kirim = {0}, ke = {0};
+        baca.setOnImageAvailableListener(r -> {
+            Image g = null;
+            try { g = r.acquireNextImage(); if (g != null && !t.foto(ke[0]++, g)) kirim[0] = n; } catch (RuntimeException e) { Log.w(LOG, "Foto tidak terbaca", e); gagal.incrementAndGet(); } finally { if (g != null) g.close(); }
+        }, hd);
+        final CameraCaptureSession s = ses;
+        final CameraCaptureSession.CaptureCallback[] c = new CameraCaptureSession.CaptureCallback[1];
+        c[0] = new CameraCaptureSession.CaptureCallback() {
+            private void lagi() { if (kirim[0] >= n || ses != s) return; kirim[0]++; try { s.capture(q, c[0], hd); } catch (CameraAccessException | RuntimeException e) { gagal.addAndGet(100); } }
+            @Override public void onCaptureCompleted(CameraCaptureSession x, CaptureRequest w, TotalCaptureResult h) { akhir = h; lagi(); }
+            @Override public void onCaptureFailed(CameraCaptureSession x, CaptureRequest w, CaptureFailure f) { gagal.incrementAndGet(); lagi(); }
+        };
+        for (int i = 0; i < 6 && kirim[0] < n; i++) { kirim[0]++; s.capture(q, c[0], hd); }
+    }
+
     static boolean tulisJpeg(Image g, File f) {
         ByteBuffer b = g.getPlanes()[0].getBuffer(); byte[] d = new byte[b.remaining()]; b.get(d);
         try (FileOutputStream o = new FileOutputStream(f)) { o.write(d); return true; } catch (Exception e) { Log.w(LOG, "Foto tidak tersimpan", e); return false; }
     }
 
-    static double terangJpeg(Image g) {
+    /** Rata-rata merah, hijau, biru, lalu terang, 0 sampai 255. */
+    static double[] rataJpeg(Image g) {
         ByteBuffer b = g.getPlanes()[0].getBuffer(); byte[] d = new byte[b.remaining()]; b.get(d); b.rewind();
-        android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options(); o.inSampleSize = 32;
-        android.graphics.Bitmap m = android.graphics.BitmapFactory.decodeByteArray(d, 0, d.length, o); if (m == null) return -1;
-        double t = 0; int[] p = new int[m.getWidth() * m.getHeight()]; m.getPixels(p, 0, m.getWidth(), 0, 0, m.getWidth(), m.getHeight()); for (int v : p) t += ((v >> 16 & 255) * 0.3 + (v >> 8 & 255) * 0.59 + (v & 255) * 0.11); m.recycle(); return t / p.length;
+        android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options(); o.inSampleSize = 16;
+        android.graphics.Bitmap m = android.graphics.BitmapFactory.decodeByteArray(d, 0, d.length, o); if (m == null) return new double[] {-1, -1, -1, -1};
+        double[] t = new double[4]; int[] p = new int[m.getWidth() * m.getHeight()]; m.getPixels(p, 0, m.getWidth(), 0, 0, m.getWidth(), m.getHeight());
+        for (int v : p) { t[0] += v >> 16 & 255; t[1] += v >> 8 & 255; t[2] += v & 255; } m.recycle(); for (int i = 0; i < 3; i++) t[i] /= p.length; t[3] = 0.3 * t[0] + 0.59 * t[1] + 0.11 * t[2]; return t;
     }
 
     static String tingkat(Integer v) { if (v == null) return "tidak diketahui"; String[] n = {"LIMITED", "FULL", "LEGACY", "LEVEL 3", "EXTERNAL"}; return v >= 0 && v < n.length ? n[v] : "nomor " + v; }

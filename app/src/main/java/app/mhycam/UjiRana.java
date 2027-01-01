@@ -57,41 +57,48 @@ final class UjiRana {
                 CaptureRequest titip = null;
                 if (cara == 3) { CaptureRequest.Builder t = k.paksa(0, 1_000_000_000L, 800, true); titip = t == null ? null : t.build(); }
                 if (!k.sesi(null, u, ImageFormat.JPEG, 2, titip)) { catat("Kamera " + s + " cara " + (cara + 1) + " sesi ditolak"); continue; }
-                dasar = 0;
-                ukur(s, cara, 0.1, 800);
-                double capai = 1;
+                Range<Integer> ri = c.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE); int iso = ri == null ? 100 : Math.max(50, ri.getLower());
+                lalu = 0.03; terangPendek = -1;
+                ukur(s, cara, 0.1, iso);
+                double capai = ukur(s, cara, 1.0, iso);
                 // Setengah detik pun sudah jauh lebih bersih untuk Mode Malam.
-                if (ukur(s, cara, 1.0, 800) < 0.8) { capai = ukur(s, cara, 0.5, 800); if (capai <= 0) continue; }
-                if (capai >= 1) for (double d : new double[] {4, 10, 16, 30}) { if (batal) break; kabar.tulis("Rana " + (int) d + " detik di kamera " + s, 8 + 88 * ke / total); if (ukur(s, cara, d, 800) >= 0.8 * d) capai = d; else break; }
-                if (capai > terbaikRana) { terbaikRana = capai; terbaikId = s; terbaikCara = cara; Range<Integer> r = c.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE); if (r != null) isoMaks = r.getUpper(); }
+                if (capai <= 0) { capai = ukur(s, cara, 0.5, iso); if (capai <= 0) continue; }
+                if (capai >= 1) for (double d : new double[] {4, 10}) { if (batal) break; kabar.tulis("Rana " + (int) d + " detik di kamera " + s, 8 + 88 * ke / total); if (ukur(s, cara, d, iso) > 0) capai = d; else break; }
+                if (capai > terbaikRana) { terbaikRana = capai; terbaikId = s; terbaikCara = cara; Range<Integer> r = c.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE); if (r != null) isoMaks = r.getUpper(); cahayaTerbaik = cahaya; }
                 if (capai >= 10) break cari;
             }
         }
         k.tutup();
         boolean bisa = terbaikRana >= 4;
-        catat(bisa ? String.format(Locale.ROOT, "HASIL rana panjang bisa, paling lama %.0f detik di kamera %s dengan cara %d", terbaikRana, terbaikId, terbaikCara + 1)
-                : terbaikRana > 0 ? String.format(Locale.ROOT, "HASIL rana hanya sampai %.1f detik di kamera %s", terbaikRana, terbaikId) : "HASIL rana tidak bisa dipaksa dari aplikasi lain");
-        o.put("bisa", bisa).put("id", terbaikId == null ? "" : terbaikId).put("cara", terbaikCara).put("rana", terbaikRana).put("iso", isoMaks).put("laporan", lap.toString()).put("selesai", !batal).put("hp", Build.MODEL);
+        String bukti = cahayaTerbaik > 0 ? ", fotonya terbukti makin terang" : ", tempatnya terlalu gelap atau terlalu terang untuk membuktikan cahayanya";
+        catat(bisa ? String.format(Locale.ROOT, "HASIL rana panjang bisa, paling lama %.0f detik di kamera %s dengan cara %d%s", terbaikRana, terbaikId, terbaikCara + 1, bukti)
+                : terbaikRana > 0 ? String.format(Locale.ROOT, "HASIL rana hanya sampai %.1f detik di kamera %s%s", terbaikRana, terbaikId, bukti) : "HASIL rana tidak bisa dipaksa dari aplikasi lain");
+        o.put("v", 2).put("cahaya", cahayaTerbaik).put("bisa", bisa).put("id", terbaikId == null ? "" : terbaikId).put("cara", terbaikCara).put("rana", terbaikRana).put("iso", isoMaks).put("laporan", lap.toString()).put("selesai", !batal).put("hp", Build.MODEL);
         return o;
     }
 
-    private double dasar; // lama satu foto rana pendek, yaitu waktu yang habis di luar rana
+    private double lalu, terangPendek; private int cahaya, cahayaTerbaik;
 
     /** Mengembalikan rana yang terbukti ditahan, atau 0. */
     private double ukur(String s, int cara, double detik, int iso) throws Exception {
         CaptureRequest.Builder b = k.paksa(cara, (long) (detik * 1e9), iso, true);
         if (b == null) { catat("Kamera " + s + " cara " + (cara + 1) + " templat tidak ada"); return 0; }
-        Kamera.Hasil h = k.satu(b, (long) (detik * 1000 * 2.5) + 9000);
+        // Tiga foto dengan setelan sebelumnya harus lewat dulu, baru setelan baru dipakai.
+        Kamera.Hasil h = k.satu(b, (long) ((detik * 2 + lalu * 5) * 1000) + 9000);
         Long r = Kamera.rana(h.data); Integer q = Kamera.iso(h.data);
         Float jarak = h.data == null ? null : h.data.get(android.hardware.camera2.CaptureResult.LENS_FOCUS_DISTANCE);
-        double terang = h.gambar == null ? -1 : Kamera.terangJpeg(h.gambar);
+        double[] w = h.gambar == null ? new double[] {-1, -1, -1, -1} : Kamera.rataJpeg(h.gambar); double terang = w[3];
         h.lepas();
-        // Kamera kadang hanya mengulang angka yang diminta, jadi waktu nyatanya ikut dihitung.
-        double nyata = h.total / 1000.0;
-        boolean pendek = detik < 0.5, tahan = h.galat == null && nyata - (pendek ? 0 : dasar) >= detik * 0.7, cocok = r == null || r >= detik * 0.8e9;
-        if (pendek) dasar = h.galat == null ? Math.max(0, nyata - detik) : 0;
-        catat(String.format(Locale.ROOT, "Kamera %s cara %d minta %.1f detik, tercatat %s detik, ISO %s, fokus %s, waktu nyata %.1f detik (dari sensor %.1f), terang %.0f%s", s, cara + 1, detik,
-                r == null ? "kosong" : String.format(Locale.ROOT, "%.3f", r / 1e9), q == null ? "kosong" : q.toString(), jarak == null ? "kosong" : jarak.toString(), nyata, h.lama / 1000.0, terang, h.galat != null ? ", " + h.galat : pendek || tahan ? "" : ", tidak ditahan"));
+        // Kamera kadang hanya mengulang angka yang diminta, jadi waktu nyata dan terang fotonya ikut diperiksa.
+        double nyata = h.total / 1000.0; boolean pendek = detik < 0.3, tahan = h.galat == null && nyata >= detik * 0.95, cocok = r == null || r >= detik * 0.8e9; String catatan = "";
+        if (pendek) { terangPendek = terang; cahaya = 0; }
+        else if (tahan && terangPendek >= 0 && terangPendek < 190 && terang >= 8) {
+            if (terang > terangPendek + 12) cahaya = 1; else { tahan = false; catatan = ", tidak bertambah terang"; }
+        }
+        if (!pendek && !tahan && catatan.isEmpty() && h.galat == null) catatan = ", tidak ditahan";
+        lalu = detik;
+        catat(String.format(Locale.ROOT, "Kamera %s cara %d minta %.1f detik, tercatat %s detik, ISO %s, fokus %s, waktu nyata %.1f detik, terang %.0f, merah %.0f hijau %.0f biru %.0f%s", s, cara + 1, detik,
+                r == null ? "kosong" : String.format(Locale.ROOT, "%.3f", r / 1e9), q == null ? "kosong" : q.toString(), jarak == null ? "kosong" : jarak.toString(), nyata, terang, w[0], w[1], w[2], h.galat != null ? ", " + h.galat : catatan));
         return tahan && cocok ? detik : 0;
     }
 
