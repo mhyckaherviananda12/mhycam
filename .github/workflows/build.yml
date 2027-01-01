@@ -39,6 +39,7 @@ jobs:
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           "$BT/aapt2" dump permissions app/build/outputs/apk/release/app-release.apk | tee -a build.log
           if "$BT/aapt2" dump permissions app/build/outputs/apk/release/app-release.apk | grep -q INTERNET; then echo "Izin internet tidak boleh ada" | tee -a build.log; exit 1; fi
+          if "$BT/aapt2" dump xmltree --file AndroidManifest.xml app/build/outputs/apk/release/app-release.apk | grep -qiE "ACCESSIBILITY|_SMS|NOTIFICATION_LISTENER"; then echo "Ada izin yang diblokir Play Protect" | tee -a build.log; exit 1; fi
           "$BT/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | tee -a build.log
           "$BT/zipalign" -c -P 16 4 app/build/outputs/apk/release/app-release.apk && echo "rapi 16 KB" | tee -a build.log
 

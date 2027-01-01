@@ -38,7 +38,7 @@ android {
             ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             kamera("com.sec.android.app.camera")
         }
-        // Versi uji memakai kamera bawaan emulator supaya tekan otomatis ikut teruji.
+        // Versi uji memakai kamera bawaan emulator supaya alur kamera bawaan ikut teruji.
         debug {
             signingConfig = signingConfigs.getByName("tetap")
             ndk { abiFilters += listOf("x86_64") }

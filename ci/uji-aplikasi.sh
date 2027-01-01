@@ -76,7 +76,7 @@ tunggu_js "$(kabar_ada pesan)" 60 && lulus "TIFF tersimpan ($(terakhir pesan))" 
 js "window.kembali();'ok'" >/dev/null; sleep 1; layar 33_album
 js "window.kembali();'ok'" >/dev/null
 
-# Tekan otomatis, memakai kamera bawaan emulator
+# Memotret dengan kamera bawaan emulator lalu kembali
 adb shell pm grant $PKG android.permission.READ_MEDIA_IMAGES
 for p in READ_MEDIA_IMAGES READ_MEDIA_VIDEO READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE CAMERA ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION RECORD_AUDIO; do adb shell pm grant com.android.camera2 android.permission.$p >/dev/null 2>&1; done
 adb shell am start -a android.media.action.STILL_IMAGE_CAMERA -p com.android.camera2 >/dev/null 2>&1
@@ -85,28 +85,24 @@ for t in "^(NEXT|Next)$" "No thanks|Deny|DENY" "^(NEXT|Next|OK|Got it|Done)$"; d
 layar 40_kamera_bawaan
 python3 ci/ui.py texts > "$OUT/kamera-bawaan.txt" 2>&1
 adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 4
-adb shell settings put secure enabled_accessibility_services $PKG/$PKG.LayananTekan
-adb shell settings put secure accessibility_enabled 1
-sleep 4
 sambung_devtools >/dev/null 2>&1
-periksa "layanan tekan otomatis menyala" "JSON.parse(Android.keadaan()).layanan" "true"
 kosongkan
-periksa "kamera bawaan dipanggil" "Android.kameraBawaan(3,2,-1)" "true"
-sleep 6; layar 41_papan
-xy=$(adb logcat -d -s MhyCam | grep -o "papan siap [0-9]* [0-9]*" | tail -1 | awk '{print $3, $4}')
-catat "tombol mulai di $xy"
-[ -n "$xy" ] && adb shell input tap $xy
-sleep 9; layar 42_menekan
-for i in $(seq 1 60); do di_depan && break; sleep 2; done
-di_depan && lulus "kembali ke MhyCam sesudah memotret" || gagal "kembali ke MhyCam sesudah memotret"
+js "document.querySelector('[data-mode=bintang]').click();Android.kameraBawaan(-1);'ok'" >/dev/null
+sleep 7; layar 41_kamera_bawaan
+for i in 1 2 3; do python3 ci/ui.py tap "Shutter"; sleep 4; done
+layar 42_sesudah_memotret
+adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 4
 sambung_devtools >/dev/null 2>&1
+tunggu_js "$(kabar_ada bawaan)" 15 && lulus "foto baru dari kamera bawaan ditemukan ($(terakhir bawaan))" || gagal "foto baru dari kamera bawaan ditemukan ($(js 'JSON.stringify(window.catatan)'))"
+layar 42_tawaran
+js "[].slice.call(document.querySelectorAll('#isiLembar button')).filter(function(b){return b.textContent==='Tumpuk'})[0].click();'ok'" >/dev/null
 tunggu_js "$(kabar_ada hasil)||$(kabar_ada gagalTumpuk)||$(kabar_ada galat)" 120
 h=$(terakhir hasil)
 echo "$h" | grep -q '"jumlah":3' && lulus "tiga foto kamera bawaan ditumpuk ($h)" || gagal "tiga foto kamera bawaan ditumpuk ($(js 'JSON.stringify(window.catatan)'))"
 layar 43_hasil_bawaan
 { adb shell content query --uri content://media/external/images/media --projection _id:_display_name:relative_path:is_pending; adb shell ls -la /sdcard/DCIM /sdcard/DCIM/Camera; adb shell dumpsys package $PKG | grep -A25 "runtime permissions"; adb logcat -d | grep -iE "CAM_|camera2" | tail -80; } > "$OUT/galeri.txt" 2>&1
-adb shell settings put secure enabled_accessibility_services '""'
 js "window.kembali();window.kembali();document.querySelector('#bSetelan').click();'ok'" >/dev/null; sleep 1; layar 50_setelan
 js "window.kembali();document.querySelector('#bMerah').click();'ok'" >/dev/null; sleep 1; layar 51_merah
 js "document.querySelector('#bMerah').click();'ok'" >/dev/null
 adb shell dumpsys package $PKG | grep -q "android.permission.INTERNET" && gagal "tanpa izin internet" || lulus "tanpa izin internet"
+adb shell dumpsys package $PKG | grep -qiE "BIND_ACCESSIBILITY|READ_SMS|RECEIVE_SMS|NOTIFICATION_LISTENER" && gagal "tanpa izin yang diblokir Play Protect" || lulus "tanpa izin yang diblokir Play Protect"

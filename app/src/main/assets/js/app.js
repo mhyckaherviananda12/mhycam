@@ -102,16 +102,15 @@
       }, 1]])]);
   }
   function langkah(judul, ket, ok, tombol, aksi) { var d = el('div', 'langkah'), t = el('div', '', judul); t.appendChild(el('small', '', ket)); d.appendChild(t); if (ok) d.appendChild(el('em', '', 'Siap')); else { var b = el('button', 'datar', tombol); b.onclick = aksi; d.appendChild(b); } return d; }
+  function petunjuk(a, b) { var d = el('div', 'langkah'), t = el('div', '', a); t.appendChild(el('small', '', b)); d.appendChild(t); return d; }
   function lewatBawaan() {
     K = baca(A.keadaan(), K);
     if (!K.pabrik) { lembar([el('h2', '', 'Rana panjang tidak tersedia'), el('p', '', 'Kamera HP ini menolak rana panjang dari aplikasi lain. Kamu tetap bisa memotret dengan kamera bawaan lalu menggabungkan fotonya di sini.'), deret([['Tutup', tutupLembar], ['Gabungkan foto', function () { tutupLembar(); A.pilihGaleri(); }, 1]])]); return; }
-    var siap = K.foto && K.layanan;
-    var d = deret([['Batal', tutupLembar], ['Buka kamera', function () { if (!A.kameraBawaan(Math.round(menit * 60 / 12.5), 10, tanah ? -1 : 0)) { roti('Layanan tekan otomatis belum menyala. Matikan lalu nyalakan lagi'); return; } tutupLembar(); }, 1]]);
-    d.lastChild.disabled = !siap;
-    lembar([el('h2', '', 'Lewat kamera bawaan'), el('p', '', (K.rana && K.rana.bisa ? '' : 'Di HP ini rana 10 detik hanya dibuka untuk kamera bawaan. ') + 'MhyCam akan menekan tombolnya berulang kali selama ' + menit + ' menit, lalu menumpuk hasilnya.'),
-      langkah('Izin membaca foto', 'Pilih izinkan semua, supaya foto baru langsung terbaca', K.foto, 'Izinkan', function () { A.izinFoto(); }),
-      langkah('Tekan otomatis', 'Nyalakan MhyCam di Aksesibilitas, bagian aplikasi terpasang. Kalau tertulis setelan dibatasi, buka info aplikasi, tekan titik tiga, lalu izinkan setelan yang dibatasi', K.layanan, 'Buka', function () { A.setelanLayanan(); }),
-      K.layanan ? null : langkah('Info aplikasi', 'Hanya perlu kalau tekan otomatis tidak bisa dinyalakan', false, 'Buka', function () { A.setelanAplikasi(); }), d]);
+    var n = Math.round(menit * 60 / 12.5), d = deret([['Batal', tutupLembar], ['Buka kamera', function () { tutupLembar(); A.kameraBawaan(tanah ? -1 : 0); }, 1]]);
+    d.lastChild.disabled = !K.foto;
+    lembar([el('h2', '', 'Potret lewat kamera bawaan'), el('p', '', (K.rana && K.rana.bisa ? '' : 'Di HP ini rana 10 detik hanya dibuka untuk kamera bawaan. ') + 'Ambil sekitar ' + n + ' foto dari tripod, lalu kembali ke sini. MhyCam menemukan foto barunya dan menumpuk semuanya.'),
+      K.foto ? null : langkah('Izin membaca foto', 'Pilih izinkan semua, supaya foto baru langsung terbaca', false, 'Izinkan', function () { A.izinFoto(); }),
+      petunjuk('Mode Pro', 'ISO 1600, rana 10 detik, fokus manual ke gambar gunung'), petunjuk('Jangan sampai goyang', 'Pasang timer 2 detik, atau potret dengan remote foto Bluetooth'), petunjuk('Arah tetap', 'HP tidak digeser dari foto pertama sampai terakhir'), d]);
     $('#isiLembar').dataset.jenis = 'bawaan';
   }
 
@@ -165,7 +164,6 @@
     var r = K.rana;
     tambah('Rana panjang', !r ? 'Belum diperiksa. Pemeriksaan ini menentukan cara MhyCam memotret Bima Sakti di HP ini.' : r.bisa ? 'Berhasil. Rana sampai ' + r.rana + ' detik lewat kamera ' + r.id + ', cara ' + (r.cara + 1) + '.' : 'Kamera HP ini menolak rana panjang dari aplikasi lain, jadi Mode Bintang memakai kamera bawaan.',
       r ? [['Periksa lagi', function () { tanyaUji(false); }], ['Bagikan laporan', function () { A.bagikanLaporan(); }]] : [['Periksa', function () { tanyaUji(false); }, 1]]);
-    tambah('Tekan otomatis', K.layanan ? 'Menyala. Hanya bekerja di kamera bawaan, tidak bisa melihat aplikasi lain. Boleh dimatikan setelah selesai memotret.' : 'Mati. Hanya dibutuhkan kalau rana panjang harus lewat kamera bawaan.', [['Buka Aksesibilitas', function () { A.setelanLayanan(); }]]);
     tambah('Privasi', 'MhyCam tidak punya izin internet. Foto hanya ada di HP ini.'); tambah('Versi', K.versi ? K.versi + ' untuk ' + K.hp : '');
     layar('setelan');
   }
@@ -205,11 +203,11 @@
     ujiSelesai: function (o) {
       K = baca(A.keadaan(), K); segarkan(); tutupLembar(); if (kini() === 'setelan') setelan();
       if (!o.selesai) { roti('Pemeriksaan dihentikan'); return; }
-      lembar([el('h2', '', o.bisa ? 'Rana ' + o.rana + ' detik bisa dipakai' : 'Rana panjang ditolak'), el('p', '', o.bisa ? 'MhyCam bisa memotret Bima Sakti langsung di HP ini, tanpa kamera bawaan.' : 'Kamera HP ini hanya membuka rana panjang untuk kamera bawaan. MhyCam tetap bisa memakainya dengan menekan tombolnya otomatis.'),
+      lembar([el('h2', '', o.bisa ? 'Rana ' + o.rana + ' detik bisa dipakai' : 'Rana panjang ditolak'), el('p', '', o.bisa ? 'MhyCam bisa memotret Bima Sakti langsung di HP ini, tanpa kamera bawaan.' : 'Kamera HP ini hanya membuka rana panjang untuk kamera bawaan. Kamu tetap bisa memotret di sana, lalu MhyCam menumpuk fotonya.'),
         deret([['Bagikan laporan', function () { A.bagikanLaporan(); }], [lanjut ? 'Lanjut' : 'Selesai', function () { tutupLembar(); if (lanjut) mulaiBintang(); }, 1]])]);
     },
     izin: function (o) { K = baca(A.keadaan(), K); segarkan(); if (o.jenis === 'foto' && $('#isiLembar').dataset.jenis === 'bawaan' && !$('#lembar').hidden) lewatBawaan(); if (!o.boleh && !o.tanyaLagi) A.setelanAplikasi(); },
-    kembali: function (o) { tutupLembar(); layar('kamera'); A.tumpuk(o.sesi); },
+    bawaan: function (o) { if (kerja) return; layar('kamera'); lembar([el('h2', '', 'Ada ' + o.jumlah + ' foto baru'), el('p', '', 'Foto dari kamera bawaan siap ditumpuk. Kalau belum selesai memotret, pilih Nanti lalu buka kamera lagi.'), deret([['Nanti', tutupLembar], ['Tumpuk', function () { tutupLembar(); A.tumpukBawaan(); }, 1]])]); },
     segar: function () { segarkan(); if (!$('#lembar').hidden && $('#isiLembar').dataset.jenis === 'bawaan') lewatBawaan(); if (kini() === 'setelan') setelan(); if (kerja && kerja !== 'tumpuk' && !K.sibuk) bekerja(null); sampul(); }
   };
   window.catatan = [];

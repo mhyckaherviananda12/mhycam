@@ -4,9 +4,11 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ClipData;
-import android.content.ComponentName;
+import android.content.ContentUris;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Matrix;
@@ -17,6 +19,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.view.OrientationEventListener;
 import android.view.TextureView;
@@ -70,19 +73,44 @@ public final class MainActivity extends Activity implements TextureView.SurfaceT
         f.setOnApplyWindowInsetsListener((v, i) -> { float d = getResources().getDisplayMetrics().density; atas = Math.round(i.getSystemWindowInsetTop() / d); bawah = Math.round(i.getSystemWindowInsetBottom() / d); kirim("tepi", atas + "," + bawah); return i; });
         miring = new OrientationEventListener(this) { @Override public void onOrientationChanged(int o) { if (o >= 0) derajat = (o + 45) / 90 * 90 % 360; } };
         web.loadUrl(ASAL + "assets/index.html");
-        terima(getIntent());
     }
 
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); terima(i); }
+    /* ---------- Kamera bawaan ---------- */
 
-    /** Kembali dari kamera bawaan dengan membawa sesi yang siap ditumpuk. Sesi hanya dicari di folder aplikasi sendiri. */
-    private void terima(Intent i) {
-        if (i == null) return;
-        String s = i.getStringExtra("sesi"), t = i.getStringExtra("sebab"); i.removeExtra("sesi"); i.removeExtra("sebab");
-        if (s != null && Sesi.buka(this, s) != null) kirim("kabar", "\"kembali\"," + Kerja.o("sesi", s)); else if (t != null) kirim("kabar", "\"galat\"," + Kerja.o("teks", t));
+    private String pabrik() { return getString(R.string.kamera_pabrik); }
+    private SharedPreferences pref() { return getSharedPreferences("bawaan", MODE_PRIVATE); }
+
+    /** Nomor foto galeri sesudah nomor tertentu, tidak termasuk hasil MhyCam sendiri. */
+    private List<Long> fotoSejak(long id) {
+        List<Long> l = new ArrayList<>(); String di = MediaStore.MediaColumns._ID + ">?";
+        if (Build.VERSION.SDK_INT >= 29) di += " AND " + MediaStore.MediaColumns.IS_PENDING + "=0 AND " + MediaStore.MediaColumns.RELATIVE_PATH + " NOT LIKE 'Pictures/MhyCam/%'";
+        try (Cursor q = getContentResolver().query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, new String[] {MediaStore.MediaColumns._ID}, di, new String[] {String.valueOf(id)}, MediaStore.MediaColumns._ID)) {
+            while (q != null && q.moveToNext()) l.add(q.getLong(0));
+        } catch (RuntimeException e) { android.util.Log.w(Kamera.LOG, "Galeri tidak terbaca", e); }
+        return l;
     }
 
-    @Override protected void onResume() { super.onResume(); if (miring.canDetectOrientation()) miring.enable(); kerja.keDepan(); web.onResume(); kirim("kabar", "\"segar\",{}"); }
+    private void bukaBawaan(int pemandangan) {
+        List<Long> l = fotoSejak(0); long akhir = l.isEmpty() ? 0 : l.get(l.size() - 1);
+        pref().edit().putLong("sejak", akhir).putLong("waktu", System.currentTimeMillis()).putInt("tanah", pemandangan).commit();
+        Intent i = getPackageManager().getLaunchIntentForPackage(pabrik()); if (i == null) i = new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).setPackage(pabrik());
+        try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException e) { pref().edit().clear().apply(); kirim("kabar", "\"galat\"," + Kerja.o("teks", "Kamera bawaan tidak bisa dibuka")); }
+    }
+
+    /** Sepulang dari kamera bawaan, foto barunya dihitung lalu ditawarkan untuk ditumpuk. */
+    private void periksaBawaan() {
+        if (!pref().contains("sejak") || !boleh(izinFoto())) return;
+        if (System.currentTimeMillis() - pref().getLong("waktu", 0) > 12 * 3600_000L) { pref().edit().clear().apply(); return; }
+        int n = fotoSejak(pref().getLong("sejak", 0)).size(); if (n >= 2) kirim("kabar", "\"bawaan\"," + Kerja.o("jumlah", n));
+    }
+
+    private void tumpukBawaan() {
+        List<Long> l = fotoSejak(pref().getLong("sejak", Long.MAX_VALUE)); int tanah = pref().getInt("tanah", -1); pref().edit().clear().apply(); if (l.size() < 2) return;
+        JSONArray a = new JSONArray(); for (long x : l) a.put(ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, x).toString());
+        Sesi s = Sesi.baru(this, "bintang"); s.taruh("foto", a); s.taruh("pemandangan", tanah); s.taruh("lewat", "kamera bawaan"); s.simpan(); kerja.tumpuk(s.id);
+    }
+
+    @Override protected void onResume() { super.onResume(); if (miring.canDetectOrientation()) miring.enable(); kerja.keDepan(); web.onResume(); kirim("kabar", "\"segar\",{}"); periksaBawaan(); }
     @Override protected void onPause() { miring.disable(); kerja.keBelakang(); super.onPause(); }
     @Override protected void onDestroy() { kerja.tutup(); web.destroy(); super.onDestroy(); }
     @Override public void onBackPressed() { web.evaluateJavascript("window.kembali?window.kembali():false", v -> { if (!"true".equals(v)) moveTaskToBack(true); }); }
@@ -156,23 +184,16 @@ public final class MainActivity extends Activity implements TextureView.SurfaceT
         Sesi s = Sesi.baru(this, "bintang"); s.taruh("foto", a); s.taruh("lewat", "galeri"); s.simpan(); kerja.tumpuk(s.id);
     }
 
-    private boolean layananHidup() {
-        if (LayananTekan.hidup()) return true;
-        String s = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        return s != null && s.contains(new ComponentName(this, LayananTekan.class).flattenToString());
-    }
-
     /* ---------- Jembatan ke halaman ---------- */
 
     private final class Jembatan {
         @JavascriptInterface public String keadaan() {
-            JSONObject r = kerja.rana(); boolean pabrik; try { getPackageManager().getPackageInfo(LayananTekan.paket(MainActivity.this), 0); pabrik = true; } catch (PackageManager.NameNotFoundException e) { pabrik = false; }
-            return Kerja.o("kamera", boleh(Manifest.permission.CAMERA), "foto", boleh(MainActivity.izinFoto()), "layanan", layananHidup(), "pabrik", pabrik, "rana", r, "versi", BuildConfigLokal.VERSI, "hp", Build.MODEL, "sibuk", kerja.sedangSibuk()).toString();
+            JSONObject r = kerja.rana(); boolean ada; try { getPackageManager().getPackageInfo(MainActivity.this.pabrik(), 0); ada = true; } catch (PackageManager.NameNotFoundException e) { ada = false; }
+            return Kerja.o("kamera", boleh(Manifest.permission.CAMERA), "foto", boleh(MainActivity.izinFoto()), "pabrik", ada, "rana", r, "versi", BuildConfigLokal.VERSI, "hp", Build.MODEL, "sibuk", kerja.sedangSibuk()).toString();
         }
         @JavascriptInterface public void izinKamera() { runOnUiThread(() -> requestPermissions(new String[] {Manifest.permission.CAMERA}, IZIN_KAMERA)); }
         @JavascriptInterface public void izinFoto() { runOnUiThread(() -> requestPermissions(new String[] {MainActivity.izinFoto()}, IZIN_FOTO)); }
         @JavascriptInterface public void setelanAplikasi() { buka(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); }
-        @JavascriptInterface public void setelanLayanan() { buka(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
         private void buka(Intent i) { runOnUiThread(() -> { try { startActivity(i); } catch (RuntimeException e) { /* tidak ada */ } }); }
 
         /** Letak gambar kamera di layar, dalam satuan CSS. */
@@ -186,7 +207,9 @@ public final class MainActivity extends Activity implements TextureView.SurfaceT
         @JavascriptInterface public void bintang(double menit, int tunda, int pemandangan) { kerja.bintang(menit, tunda, pemandangan, derajat); }
         @JavascriptInterface public void berhenti() { kerja.berhenti(); }
         @JavascriptInterface public void ujiRana() { kerja.ujiRana(); }
-        @JavascriptInterface public boolean kameraBawaan(int jumlah, int detik, int pemandangan) { return LayananTekan.siapkan(Math.max(2, Math.min(200, jumlah)), Math.max(1, Math.min(30, detik)), pemandangan); }
+        @JavascriptInterface public void kameraBawaan(int pemandangan) { runOnUiThread(() -> bukaBawaan(pemandangan)); }
+        @JavascriptInterface public void tumpukBawaan() { runOnUiThread(MainActivity.this::tumpukBawaan); }
+        @JavascriptInterface public void lupakanBawaan() { pref().edit().clear().apply(); }
 
         @JavascriptInterface public void pilihGaleri() {
             runOnUiThread(() -> { Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true); try { startActivityForResult(i, PILIH); } catch (RuntimeException e) { kirim("kabar", "\"galat\"," + Kerja.o("teks", "Pemilih foto tidak ada")); } });

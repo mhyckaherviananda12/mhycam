@@ -8,8 +8,8 @@ module.exports = async (page, catat, out) => {
   await page.setRequestInterception(true);
   page.on('request', r => /\/sesi\//.test(r.url()) ? r.respond({ status: 200, contentType: 'image/jpeg', body: foto }) : r.continue());
   await page.evaluateOnNewDocument(() => {
-    const p = window.panggil = [], K = window.K0 = { kamera: true, foto: false, layanan: false, pabrik: true, rana: null, versi: '1.0.1', hp: 'SM-A566B' }, S = window.S0 = [];
-    const a = { keadaan: () => JSON.stringify(K), daftar: () => JSON.stringify(S), kameraBawaan: (...x) => { p.push(['kameraBawaan', ...x]); return true; } };
+    const p = window.panggil = [], K = window.K0 = { kamera: true, foto: false, pabrik: true, rana: null, versi: '1.0.1', hp: 'SM-A566B' }, S = window.S0 = [];
+    const a = { keadaan: () => JSON.stringify(K), daftar: () => JSON.stringify(S) };
     window.Android = new Proxy(a, { get: (t, k) => t[k] || ((...x) => { p.push([k, ...x]); }) });
     localStorage.clear();
     document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.background = 'linear-gradient(#35506b,#8b7a63 60%,#33402f)'; });
@@ -33,8 +33,9 @@ module.exports = async (page, catat, out) => {
   await js(() => { K0.rana = { bisa: false, rana: 0, id: '', cara: -1, selesai: true }; kabar('ujiSelesai', K0.rana); }); await tunggu(150); await lihat('06_ditolak');
   await klikTeks('Lanjut'); await tunggu(150); await lihat('07_bawaan');
   catat(await js(() => [...document.querySelectorAll('#isiLembar button')].find(b => b.textContent === 'Buka kamera').disabled), 'kamera bawaan menunggu izin lengkap');
-  await js(() => { K0.foto = K0.layanan = true; kabar('segar', {}); }); await klikTeks('Buka kamera');
-  catat(await js(() => { const x = panggil.find(x => x[0] === 'kameraBawaan'); return x && x[1] === 48 && x[2] === 10; }), 'kamera bawaan dibuka untuk 48 foto');
+  await js(() => { K0.foto = true; kabar('segar', {}); }); await klikTeks('Buka kamera');
+  catat(await js(() => { const x = panggil.find(x => x[0] === 'kameraBawaan'); return x && x[1] === -1; }), 'kamera bawaan dibuka');
+  await js(() => kabar('bawaan', { jumlah: 48 })); await tunggu(150); await lihat('07b_foto_baru'); await klikTeks('Tumpuk'); catat(await js(() => panggil.some(x => x[0] === 'tumpukBawaan')), 'foto baru ditumpuk');
 
   await js(() => { K0.rana = { bisa: true, rana: 30, id: '0', cara: 0, selesai: true, laporan: 'x' }; kabar('segar', {}); }); await klik('#bRana'); await tunggu(150); await lihat('08_mulai'); await klikTeks('Mulai');
   catat(await js(() => panggil.some(x => x[0] === 'bintang' && x[1] === 10)), 'mode bintang dimulai 10 menit');
