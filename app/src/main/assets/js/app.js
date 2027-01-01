@@ -90,8 +90,9 @@
     if (!K.rana) return tanyaUji(true);
     if (!K.rana.bisa) return lewatBawaan();
     lembar([el('h2', '', 'Taruh HP di tripod'), el('p', '', 'Arahkan ke langit, lalu jangan disentuh selama ' + menit + ' menit. Pemotretan mulai 5 detik setelah kamu menekan Mulai. Cari tempat gelap, jauh dari lampu kota.'),
-      deret([['Batal', tutupLembar], ['Mulai', function () { tutupLembar(); bekerja('bintang'); status('Bersiap'); A.bintang(menit, 5, tanah ? -1 : 0); }, 1]])]);
+      deret([['Batal', tutupLembar], ['Mulai', function () { tutupLembar(); bekerja('bintang'); status('Bersiap'); A.bintang(menit, 5, tanah ? -1 : 0); }, 1]]), K.pabrik ? tombolBawaan() : null]);
   }
+  function tombolBawaan() { var b = el('button', 'teks', 'Pakai kamera bawaan saja'); b.onclick = lewatBawaan; return b; }
   function tanyaUji(terus) {
     lanjut = terus;
     lembar([el('h2', '', 'Periksa kamera dulu'), el('p', '', 'MhyCam mencoba semua cara membuka rana panjang di HP ini dan mengukur mana yang berhasil. Cukup sekali, lamanya sekitar dua menit. Taruh HP di meja dan jangan pindah aplikasi.'),
@@ -107,7 +108,7 @@
     var siap = K.foto && K.layanan;
     var d = deret([['Batal', tutupLembar], ['Buka kamera', function () { if (!A.kameraBawaan(Math.round(menit * 60 / 12.5), 10, tanah ? -1 : 0)) { roti('Layanan tekan otomatis belum menyala. Matikan lalu nyalakan lagi'); return; } tutupLembar(); }, 1]]);
     d.lastChild.disabled = !siap;
-    lembar([el('h2', '', 'Lewat kamera bawaan'), el('p', '', 'Di HP ini rana 10 detik hanya dibuka untuk kamera bawaan. MhyCam akan menekan tombolnya berulang kali selama ' + menit + ' menit, lalu menumpuk hasilnya.'),
+    lembar([el('h2', '', 'Lewat kamera bawaan'), el('p', '', (K.rana && K.rana.bisa ? '' : 'Di HP ini rana 10 detik hanya dibuka untuk kamera bawaan. ') + 'MhyCam akan menekan tombolnya berulang kali selama ' + menit + ' menit, lalu menumpuk hasilnya.'),
       langkah('Izin membaca foto', 'Pilih izinkan semua, supaya foto baru langsung terbaca', K.foto, 'Izinkan', function () { A.izinFoto(); }),
       langkah('Tekan otomatis', 'Nyalakan MhyCam di Aksesibilitas, bagian aplikasi terpasang. Kalau tertulis setelan dibatasi, buka info aplikasi, tekan titik tiga, lalu izinkan setelan yang dibatasi', K.layanan, 'Buka', function () { A.setelanLayanan(); }),
       K.layanan ? null : langkah('Info aplikasi', 'Hanya perlu kalau tekan otomatis tidak bisa dinyalakan', false, 'Buka', function () { A.setelanAplikasi(); }), d]);

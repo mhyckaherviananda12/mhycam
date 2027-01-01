@@ -135,7 +135,7 @@ public final class LayananTekan extends AccessibilityService {
 
     /** Nomor foto terbaru di galeri sesudah nomor tertentu. */
     private long[] fotoTerbaru(long sesudah) {
-        String di = Build.VERSION.SDK_INT >= 29 ? MediaStore.MediaColumns._ID + ">? AND " + MediaStore.MediaColumns.IS_PENDING + "=0 AND " + MediaStore.MediaColumns.RELATIVE_PATH + " LIKE 'DCIM/%'" : MediaStore.MediaColumns._ID + ">?";
+        String di = Build.VERSION.SDK_INT >= 29 ? MediaStore.MediaColumns._ID + ">? AND " + MediaStore.MediaColumns.IS_PENDING + "=0 AND " + MediaStore.MediaColumns.RELATIVE_PATH + " NOT LIKE 'Pictures/MhyCam/%'" : MediaStore.MediaColumns._ID + ">?";
         try (Cursor q = getContentResolver().query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, new String[] {MediaStore.MediaColumns._ID}, di, new String[] {String.valueOf(sesudah)}, MediaStore.MediaColumns._ID + (sesudah == 0 ? " DESC" : " ASC"))) {
             if (q != null && q.moveToFirst()) return new long[] {q.getLong(0)};
         } catch (RuntimeException e) { Log.w(Kamera.LOG, "Galeri tidak terbaca", e); }

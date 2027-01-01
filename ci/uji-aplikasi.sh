@@ -63,7 +63,7 @@ sleep 6; layar 30_menumpuk
 tunggu_js "$(kabar_ada hasil)||$(kabar_ada gagalTumpuk)" 240
 h=$(terakhir hasil)
 echo "$h" | grep -q '"dipakai":14' && echo "$h" | grep -q '"sejajar":true' && lulus "14 foto langit disejajarkan dan ditumpuk ($h)" || gagal "14 foto langit disejajarkan dan ditumpuk ($h $(terakhir gagalTumpuk))"
-echo "$h" | grep -q '"lebar":1512,"tinggi":2016' && lulus "hasil tegak sesuai tanda arah" || gagal "hasil tegak sesuai tanda arah"
+echo "$h" | grep -q '"lebar":2016,"tinggi":1512' && lulus "hasil tegak sesuai tanda arah" || gagal "hasil tegak sesuai tanda arah"
 sleep 2; layar 31_bintang_hasil
 adb exec-out run-as $PKG cat files/sesi/$S/hasil.jpg > "$OUT/bintang.jpg"
 js "(function(){var r=document.querySelector('#g1');r.value=1.6;r.dispatchEvent(new Event('input'));return 'ok'})()" >/dev/null

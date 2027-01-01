@@ -73,6 +73,7 @@ footer{display:flex;gap:8px;padding:10px 16px 14px}
 footer .datar{flex:1;padding:0}footer .utama{flex:1.5}
 .utama:active,.datar:active,.lebar:active,.cip:active{opacity:.7}
 .lebar{width:100%}
+.teks{display:block;width:100%;height:44px;margin-top:8px;color:#c9c9c6;font-size:14px}
 
 .gulung{flex:1;overflow-y:auto;padding:8px 16px 24px}
 #kisi{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:20px}
