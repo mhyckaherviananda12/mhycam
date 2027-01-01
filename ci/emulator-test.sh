@@ -7,6 +7,9 @@ mkdir -p "$OUT"
 RES="$OUT/hasil.txt"
 : > "$RES"
 PKG=app.mhycam
+adb() { timeout 90 "$(type -P adb)" "$@"; }
+simpan_log() { adb logcat -d > "$OUT/logcat-penuh.txt"; adb shell dumpsys activity processes | grep -A3 "$PKG" | head -40 > "$OUT/proses.txt"; }
+trap simpan_log EXIT
 LULUS=0
 GAGAL=0
 catat() { echo "$1" | tee -a "$RES"; }
@@ -97,7 +100,7 @@ anr
 layar 00_izin
 python3 ci/ui.py tap "While using the app" && lulus "dialog izin kamera muncul" || { gagal "dialog izin kamera muncul"; adb shell pm grant $PKG android.permission.CAMERA; }
 sleep 4
-if sambung_devtools; then lulus "WebView dapat diperiksa"; else gagal "WebView dapat diperiksa"; fi
+if sambung_devtools || { layar 00_macet; adb shell dumpsys activity activities | grep -iE "resumed|anr" | head; ke_aplikasi; sambung_devtools; }; then lulus "WebView dapat diperiksa"; else gagal "WebView dapat diperiksa"; layar 00_macet2; catat "RINGKASAN berhenti di awal"; exit 1; fi
 tunggu_js "document.readyState === 'complete'" 25 >/dev/null
 periksa "halaman termuat" "document.readyState" "complete"
 periksa "jembatan Android ada" "typeof Android === 'object' && typeof Android.jepret === 'function'" "true"

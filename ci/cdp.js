@@ -21,5 +21,5 @@ function getJSON(url) {
     console.log(typeof v === 'string' ? v : JSON.stringify(v));
     process.exit(0);
   });
-  setTimeout(() => { console.log('TIMEOUT'); process.exit(3); }, 60000);
+  setTimeout(() => { console.log('TIMEOUT'); process.exit(3); }, 20000);
 })().catch(e => { console.log('CDPFAIL ' + e.message); process.exit(4); });
