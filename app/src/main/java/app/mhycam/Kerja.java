@@ -91,15 +91,17 @@ final class Kerja {
             try {
                 if (k.ses == null) nyalakan();
                 if (k.ses == null) { galat("Kamera belum siap"); return; }
-                int n = malam ? 15 : 8;
                 long ns = 0; int iso = 0;
                 Long e = Kamera.rana(k.akhir); Integer i = Kamera.iso(k.akhir); JSONObject r = rana();
-                if (malam && e != null && i != null && r != null && r.optBoolean("bisa") && k.id.equals(r.optString("id"))) {
+                // Makin gelap makin banyak fotonya, sebab cahaya yang terkumpul menentukan bersihnya hasil.
+                boolean gelap = e != null && i != null && (double) e * i > 3e10 || i != null && i >= 1000;
+                int n = !malam ? 8 : gelap ? (statis ? 30 : 24) : 15;
+                if (malam && e != null && i != null && r != null && r.optDouble("rana", 0) >= 0.5 && k.id.equals(r.optString("id"))) {
                     // Rana lebih panjang dengan ISO lebih kecil menghasilkan foto malam yang jauh lebih bersih.
-                    double cahaya = (double) e * i, mau = Math.min(statis ? 1e9 : 1.25e8, cahaya / 100);
-                    if (mau > e * 1.3) { ns = (long) mau; iso = (int) Math.max(50, Math.min(r.optInt("iso", 3200), cahaya / mau)); }
+                    double cahaya = (double) e * i, mau = Math.min(statis ? Math.min(1, r.optDouble("rana")) * 1e9 : gelap ? 2e8 : 1.25e8, cahaya / 100);
+                    if (mau > e * 1.3) { ns = (long) mau; iso = (int) Math.max(50, Math.min(r.optInt("iso", 3200), cahaya / mau)); n = statis ? 15 : 16; }
                 }
-                final long[] p = {0}; final int lebar = k.baca.getWidth(), tinggi = k.baca.getHeight();
+                final int banyak = n; final long[] p = {0}; final int lebar = k.baca.getWidth(), tinggi = k.baca.getHeight();
                 p[0] = g = Mesin.malamBaru(lebar, tinggi);
                 kabar.kirim("jepret", o("jumlah", n, "lama", Math.max(900, n * (ns > 0 ? ns / 1e6 : 60))));
                 final boolean jpg = format == ImageFormat.JPEG; final int[] masuk = {0}; final Bitmap[] b = {null};
@@ -107,7 +109,7 @@ final class Kerja {
                     boolean ok;
                     if (jpg) { b[0] = baca(im, b[0]); ok = b[0] != null && Mesin.malamBitmap(p[0], b[0]); }
                     else { Image.Plane[] q = im.getPlanes(); ok = Mesin.malamYuv(p[0], q[0].getBuffer(), q[0].getRowStride(), q[1].getBuffer(), q[2].getBuffer(), q[1].getRowStride(), q[1].getPixelStride()); }
-                    if (ok) { masuk[0]++; kabar.kirim("foto", o("ke", masuk[0], "dari", n)); }
+                    if (ok) { masuk[0]++; kabar.kirim("foto", o("ke", masuk[0], "dari", banyak)); }
                 }, 12_000 + n * Math.max(900, ns / 1_000_000L * 2));
                 if (b[0] != null) b[0].recycle();
                 if (masuk[0] < 2) {

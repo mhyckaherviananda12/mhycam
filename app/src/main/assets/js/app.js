@@ -42,11 +42,11 @@
     K = baca(A.keadaan(), K); $('#izin').hidden = !!K.kamera;
     $$('#mode button').forEach(function (b) { b.classList.toggle('ya', b.dataset.mode === mode); });
     $$('#rMenit button').forEach(function (b) { b.classList.toggle('ya', +b.dataset.m === menit); });
-    $('#cTanah').setAttribute('aria-pressed', tanah); $('#cTripod').setAttribute('aria-pressed', tripod);
+    $('#cTanah').setAttribute('aria-pressed', tanah); $('#cTripod').setAttribute('aria-pressed', tripod); $('#cPeriksa').hidden = !!K.rana || !K.kamera;
     $$('#pilihan .baris').forEach(function (b) { b.style.display = b.dataset.untuk === mode ? 'flex' : 'none'; });
     var bintang = mode === 'bintang', t = bintang && !kerja ? Langit.kabar(Date.now()) : '';
     $('#kapan').hidden = !t; $('#kapan').textContent = t; $('#zum').hidden = bintang;
-    $('#ket').textContent = !K.kamera ? '' : bintang ? (!K.rana ? 'Kamera belum diperiksa' : K.rana.bisa ? 'Rana ' + Math.min(10, K.rana.rana) + ' detik' : 'Lewat kamera bawaan') : mode === 'malam' ? (tripod ? '15 foto digabung, HP jangan digerakkan' : '15 foto digabung, tahan HP sebentar') : '8 foto digabung';
+    $('#ket').textContent = !K.kamera ? '' : bintang ? (!K.rana ? 'Kamera belum diperiksa' : K.rana.bisa ? 'Rana ' + Math.min(10, K.rana.rana) + ' detik' : 'Lewat kamera bawaan') : mode === 'malam' ? (tripod ? 'HP jangan digerakkan' : 'Tahan HP sampai selesai') : '8 foto digabung';
   }
   function bekerja(j) {
     kerja = j; $('#kamera').classList.toggle('bekerja', !!j); $('#pilihan').hidden = !!j; $('#status').hidden = !j;
@@ -60,6 +60,7 @@
   $('#mode').onclick = function (e) { if (e.target.dataset.mode) { A.getar(8); gantiMode(e.target.dataset.mode); } };
   $('#rMenit').onclick = function (e) { if (e.target.dataset.m) { menit = +e.target.dataset.m; ingat('menit', menit); segarkan(); } };
   $('#cTanah').onclick = function () { tanah = !tanah; ingat('tanah', tanah ? 1 : 0); segarkan(); roti(tanah ? 'Langit mengikuti bintang, pemandangan tetap tajam' : 'Seluruh foto dianggap langit'); };
+  $('#cPeriksa').onclick = function () { tanyaUji(false); };
   $('#cTripod').onclick = function () { tripod = !tripod; segarkan(); };
   $('#zum').onclick = function (e) { var z = +e.target.dataset.z; if (!z) return; $$('#zum button').forEach(function (b) { b.classList.toggle('ya', b === e.target); }); A.perbesar(z); };
   $('#bIzin').onclick = function () { A.izinKamera(); };
@@ -142,9 +143,10 @@
     buka = s; aturan = (s.aturan || [1, 1, 1, 1, 1]).slice(); GESER.forEach(function (g, i) { var r = $('#g' + i); r.value = aturan[i]; isi(r); });
     $('#gambar').src = gambar(s, 'layar.jpg'); var bisa = !!s.tumpukan;
     $('#sunting').hidden = !bisa; $('#bSimpan').hidden = !bisa; $('#bTiff').hidden = !bisa; $('#bSimpan').disabled = false;
-    $('#hKet').textContent = s.jenis === 'bintang' ? (s.sejajar === false ? 'Bintang tidak ditemukan, ditumpuk diam' : s.dipakai + ' foto, setara rana ' + lama((s.rana || 0) * s.dipakai)) : nama(s);
+    $('#hKet').textContent = s.jenis === 'bintang' ? (s.sejajar === false ? 'Bintang tidak ditemukan, ditumpuk diam' : s.dipakai + ' foto, setara rana ' + lama((s.rana || 0) * s.dipakai)) : (s.jumlah || '') + ' foto' + (s.rana ? ', rana ' + rana(s.rana) : '') + (s.iso ? ', ISO ' + s.iso : '');
     layar('hasil');
   }
+  function rana(d) { return d >= 0.3 ? String(Math.round(d * 10) / 10).replace('.', ',') + ' detik' : '1/' + Math.round(1 / d) + ' detik'; }
   function lama(d) { return !d ? 'panjang' : d < 90 ? Math.round(d) + ' detik' : (Math.round(d / 6) / 10 + ' menit').replace('.', ','); }
   // Tahan gambar untuk membandingkan dengan satu foto aslinya.
   (function () {

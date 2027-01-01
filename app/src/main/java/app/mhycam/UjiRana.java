@@ -59,9 +59,10 @@ final class UjiRana {
                 if (!k.sesi(null, u, ImageFormat.JPEG, 2, titip)) { catat("Kamera " + s + " cara " + (cara + 1) + " sesi ditolak"); continue; }
                 dasar = 0;
                 ukur(s, cara, 0.1, 800);
-                if (ukur(s, cara, 1.0, 800) < 0.8) continue;
                 double capai = 1;
-                for (double d : new double[] {4, 10, 16, 30}) { if (batal) break; kabar.tulis("Rana " + (int) d + " detik di kamera " + s, 8 + 88 * ke / total); if (ukur(s, cara, d, 800) >= 0.8 * d) capai = d; else break; }
+                // Setengah detik pun sudah jauh lebih bersih untuk Mode Malam.
+                if (ukur(s, cara, 1.0, 800) < 0.8) { capai = ukur(s, cara, 0.5, 800); if (capai <= 0) continue; }
+                if (capai >= 1) for (double d : new double[] {4, 10, 16, 30}) { if (batal) break; kabar.tulis("Rana " + (int) d + " detik di kamera " + s, 8 + 88 * ke / total); if (ukur(s, cara, d, 800) >= 0.8 * d) capai = d; else break; }
                 if (capai > terbaikRana) { terbaikRana = capai; terbaikId = s; terbaikCara = cara; Range<Integer> r = c.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE); if (r != null) isoMaks = r.getUpper(); }
                 if (capai >= 10) break cari;
             }
@@ -69,7 +70,7 @@ final class UjiRana {
         k.tutup();
         boolean bisa = terbaikRana >= 4;
         catat(bisa ? String.format(Locale.ROOT, "HASIL rana panjang bisa, paling lama %.0f detik di kamera %s dengan cara %d", terbaikRana, terbaikId, terbaikCara + 1)
-                : terbaikRana > 0 ? String.format(Locale.ROOT, "HASIL rana hanya sampai %.0f detik di kamera %s", terbaikRana, terbaikId) : "HASIL rana tidak bisa dipaksa dari aplikasi lain");
+                : terbaikRana > 0 ? String.format(Locale.ROOT, "HASIL rana hanya sampai %.1f detik di kamera %s", terbaikRana, terbaikId) : "HASIL rana tidak bisa dipaksa dari aplikasi lain");
         o.put("bisa", bisa).put("id", terbaikId == null ? "" : terbaikId).put("cara", terbaikCara).put("rana", terbaikRana).put("iso", isoMaks).put("laporan", lap.toString()).put("selesai", !batal).put("hp", Build.MODEL);
         return o;
     }

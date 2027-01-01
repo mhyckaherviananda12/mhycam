@@ -44,6 +44,24 @@ template <class T> static inline float titik(const Bidang<T> &g, float x, float 
 static inline void bobot4(float t, float *k) { k[0] = ((-0.5f * t + 1.f) * t - 0.5f) * t; k[1] = (1.5f * t - 2.5f) * t * t + 1.f; k[2] = ((-1.5f * t + 2.f) * t + 0.5f) * t; k[3] = (0.5f * t - 0.5f) * t * t; }
 static inline float titik4(const U8 &g, float x, float y) { int i = (int)std::floor(x), j = (int)std::floor(y); if (i < 1 || j < 1 || i >= g.w - 2 || j >= g.h - 2) return titik(g, x, y); float a[4], b[4]; bobot4(x - i, a); bobot4(y - j, b); float s = 0; for (int v = 0; v < 4; v++) { const uint8_t *p = g.b(j - 1 + v) + i - 1; s += b[v] * (a[0] * p[0] + a[1] * p[1] + a[2] * p[2] + a[3] * p[3]); } return s; }
 
+// Derau diukur langsung dari beda dua foto pada tiap skala dan tiap tingkat terang, sebab derau kamera HP menggumpal dan berbeda tiap tipe.
+static const int KB = 7;
+static inline float tingkat(float y8) { return std::min(KB - 1.001f, std::max(0.f, std::log2(std::max(1.f, y8)) - 1.5f)); }
+struct Ukuran {
+  vector<float> q; int sk; double n = 0;
+  explicit Ukuran(int s) : q((size_t)s * KB, 0.f), sk(s) {}
+  void tambah(const F32 &beda, const F32 &terang, const F32 &percaya, const float *sg) {
+    F32 naik = beda, hal; n++;
+    for (int t = 0; t < sk; t++) { if (sg[t] < 3) gauss(naik, hal, sg[t]); else halus(naik, hal, sg[t]);
+      vector<vector<float>> v(KB); int lg = std::max(3, (int)sg[t]); for (int y = 2; y < beda.h - 2; y += lg) for (int x = 2; x < beda.w - 2; x += lg) if (percaya(x, y) > 0.6f) v[(int)(tingkat(terang(x, y)) + 0.5f)].push_back(std::fabs(naik(x, y) - hal(x, y)));
+      float akhir = -1; for (int b = KB - 1; b >= 0; b--) { auto &a = v[b]; if (a.size() >= 60) { float bt = persen(a, 0.97f); double j = 0; int m = 0; for (float z : a) if (z <= bt) { j += z * z; m++; } akhir = (float)std::sqrt(j / std::max(1, m) * 1.25 / 2); } isi(t, b, akhir); }
+      for (int b = KB - 1; b >= 0; b--) if (sem[b] < 0) { float d = -1; for (int c = b - 1; c >= 0 && d < 0; c--) d = sem[c]; isi(t, b, d); }
+      for (int b = 0; b < KB; b++) q[(size_t)t * KB + b] += std::max(0.f, sem[b]); naik = hal; } }
+  float ambil(int t, float y8) const { float p = tingkat(y8); int b = (int)p; float f = p - b; const float *z = &q[(size_t)t * KB]; return (float)((z[b] * (1 - f) + z[b + 1] * f) / std::max(1.0, n)) + 0.02f; }
+ private:
+  float sem[KB]; void isi(int, int b, float v) { sem[b] = v; }
+};
+
 void GabungMalam::selesai(const AturanMalam &A, vector<uint8_t> &out) {
   int n = (int)Y.size(); out.assign((size_t)w * h * 4, 255); if (!n) return;
   acuan = 0; for (int i = 1; i < std::min(n, 8); i++) if (tajamnya[i] > tajamnya[acuan] * 1.04f) acuan = i;
@@ -52,6 +70,8 @@ void GabungMalam::selesai(const AturanMalam &A, vector<uint8_t> &out) {
   float derau; { vector<float> v; for (int y = 4; y < hh - 4; y += 5) for (int x = 4; x < hw - 4; x += 5) v.push_back(std::fabs(4.f * a0(x, y) - a0(x - 1, y) - a0(x + 1, y) - a0(x, y - 1) - a0(x, y + 1))); derau = persen(v, 0.4f) / 0.5244f / 4.47f + 0.5f; }
   F32 sY(w, h), sU(w / 2, h / 2), sV(w / 2, h / 2), sW(hw, hh, 1.f);
   for (size_t i = 0; i < sY.d.size(); i++) sY.d[i] = Y[acuan].d[i]; for (size_t i = 0; i < sU.d.size(); i++) { sU.d[i] = U[acuan].d[i]; sV.d[i] = V[acuan].d[i]; }
+  const float sgY[] = {0.8f, 1.6f, 3.2f, 6.4f, 12.8f}, sgC[] = {0.8f, 1.6f, 3.2f, 6.4f, 12.8f, 25.6f}; const int SY = 5, SC = 6; Ukuran uY(SY), uU(SC), uV(SC); int diukur = 0;
+  F32 tr2(hw, hh); for (size_t i = 0; i < tr2.d.size(); i++) tr2.d[i] = a0.d[i] * 0.25f;
   float varW = -1; const int KT = 18; vector<float> var(KT, 2 * derau * derau); bool punyaVar = false; 
   for (int k = 0; k < n; k++) { if (k == acuan) continue;
     I16 b0 = setengah(Y[k]), b1 = seperempat(b0), b2 = seperempat(b1);
@@ -63,29 +83,44 @@ void GabungMalam::selesai(const AturanMalam &A, vector<uint8_t> &out) {
     // Benda bergerak yang terangnya sama tetap ketahuan dari warnanya.
     F32 w1(hw, hh); bagi(hh, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < hw; x++) { Gerak g = ambil(m, (x + 0.5f) / P - 0.5f, (y + 0.5f) / P - 0.5f); float du = titik(U[k], x + g.x, y + g.y) - U[acuan](x, y), dv = titik(V[k], x + g.x, y + g.y) - V[acuan](x, y); w1(x, y) = du * du + dv * dv; } }); if (varW < 0) { vector<float> q; for (size_t i = 0; i < w1.d.size(); i += 7) q.push_back(w1.d[i]); varW = std::max(1.5f, persen(q, 0.5f) / 1.386f * 2.f); } F32 W2; kotak(w1, W2, 2);
     F32 E, R; kotak(e, E, 2); kotak(r, R, 4); F32 bb(hw, hh); for (size_t i = 0; i < bb.d.size(); i++) { float p = 1 - (E.d[i] - 1.5f) / 2.5f, q = 1 - (std::fabs(R.d[i]) * 9 - 3.2f) / 3.5f; float o = 1 - (W2.d[i] / varW - 1.8f) / 2.5f; bb.d[i] = std::min(1.f, std::max(0.f, std::min(o, std::min(p, q)))); } F32 wb; kotak(bb, wb, 1); for (size_t i = 0; i < wb.d.size(); i++) wb.d[i] = std::min(wb.d[i], bb.d[i]);
+    if (diukur < 2) { diukur++; int cw = std::min(w, 2048) & ~1, ch = std::min(h, 2048) & ~1, x0 = (w - cw) / 4 * 2, y0 = (h - ch) / 4 * 2; F32 du(hw, hh), dv(hw, hh), dy(cw, ch), tp(cw, ch), pc(cw, ch);
+      bagi(hh, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < hw; x++) { Gerak g = ambil(m, (x + 0.5f) / P - 0.5f, (y + 0.5f) / P - 0.5f); du(x, y) = titik(U[k], x + g.x, y + g.y) - U[acuan](x, y); dv(x, y) = titik(V[k], x + g.x, y + g.y) - V[acuan](x, y); for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) { int X = 2 * x + i, Yy = 2 * y + j, p = X - x0, q = Yy - y0; if (p < 0 || q < 0 || p >= cw || q >= ch) continue; dy(p, q) = titik4(Y[k], X + 2 * g.x, Yy + 2 * g.y) - Y[acuan](X, Yy); tp(p, q) = tr2(x, y); pc(p, q) = wb(x, y); } } });
+      uU.tambah(du, tr2, wb, sgC); uV.tambah(dv, tr2, wb, sgC); uY.tambah(dy, tp, pc, sgY); }
     bagi(h, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < w; x++) { float gx = (x + 0.5f) * 0.5f, gy = (y + 0.5f) * 0.5f; Gerak g = ambil(m, gx / P - 0.5f, gy / P - 0.5f); float q = contoh(wb, gx - 0.5f, gy - 0.5f); if (q <= 0) { continue; } sY(x, y) += q * titik4(Y[k], x + 2 * g.x, y + 2 * g.y); } });
     bagi(hh, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < hw; x++) { float q = wb(x, y); if (q <= 0) continue; Gerak g = ambil(m, (x + 0.5f) / P - 0.5f, (y + 0.5f) / P - 0.5f); sU(x, y) += q * titik(U[k], x + g.x, y + g.y); sV(x, y) += q * titik(V[k], x + g.x, y + g.y); sW(x, y) += q; } });
     Y[k].lepas(); U[k].lepas(); V[k].lepas(); }
   double tw = 0; for (float v : sW.d) tw += v; rataGabung = (float)(tw / sW.d.size());
   bagi(h, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < w; x++) { sY(x, y) /= contoh(sW, (x + 0.5f) * 0.5f - 0.5f, (y + 0.5f) * 0.5f - 0.5f); } }); for (size_t i = 0; i < sU.d.size(); i++) { sU.d[i] /= sW.d[i]; sV.d[i] /= sW.d[i]; }
   // Sisa derau dibersihkan menurut banyaknya foto yang berhasil digabung di tempat itu.
-  auto sdv = [&](float y8, float ne) { float t = y8 * 4 * KT / 1021 - 0.5f; int c = std::min(KT - 2, std::max(0, (int)t)); float f = std::min(1.f, std::max(0.f, t - c)); return std::sqrt((var[c] * (1 - f) + var[c + 1] * f) * 0.5f / ne) * 0.25f; };  // sebaran satu contoh setengah ukuran, satuan 8 bit
-  { F32 naik = sY, hal, kum(w, h); const float ks[] = {2.2f, 1.9f, 1.2f, 0.6f}, gg[] = {1.7f, 0.9f, 0.45f, 0.22f}, sg[] = {0.8f, 1.6f, 3.2f, 6.4f}; for (int t = 0; t < 4; t++) { if (t < 3) gauss(naik, hal, sg[t]); else halus(naik, hal, sg[t]); bagi(h, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < w; x++) { float th = ks[t] * gg[t] * A.bersih * sdv(hal(x, y), sW(std::min(hw - 1, x / 2), std::min(hh - 1, y / 2))); float d = naik(x, y) - hal(x, y), m = std::fabs(d); kum(x, y) += m <= th ? 0.18f * d : (d > 0 ? m - 0.82f * th : 0.82f * th - m); } }); naik = hal; } for (size_t i = 0; i < sY.d.size(); i++) sY.d[i] = kum.d[i] + naik.d[i]; }
-  // Warna dibersihkan dengan saringan yang dipandu warnanya sendiri, supaya tidak merembes melewati tepi.
-  for (F32 *c : {&sU, &sV}) { vector<float> q; for (int y = 4; y < hh - 4; y += 4) for (int x = 4; x < hw - 4; x += 4) q.push_back(std::fabs(4.f * (*c)(x, y) - (*c)(x - 1, y) - (*c)(x + 1, y) - (*c)(x, y - 1) - (*c)(x, y + 1))); float sd = persen(q, 0.5f) / 0.6745f / 4.47f, vr = sd * sd * A.bersih + 0.02f; *c = terpandu(*c, *c, 3, 5.f * vr); F32 kasar = terpandu(*c, *c, 9, 3.f * vr); *c = terpandu(kasar, *c, 4, 2.f * vr); }
+  auto ne = [&](int x, int y) { return std::max(1.f, sW(x, y)); };
+  { F32 naik = sY, hal, kum(w, h, 0.f); const float ks[] = {2.3f, 2.3f, 2.1f, 1.8f, 1.5f};
+    for (int t = 0; t < SY; t++) { if (sgY[t] < 3) gauss(naik, hal, sgY[t]); else halus(naik, hal, sgY[t]);
+      bagi(h, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < w; x++) { float th = ks[t] * A.bersih * uY.ambil(t, hal(x, y)) * 1.15f / std::sqrt(ne(std::min(hw - 1, x / 2), std::min(hh - 1, y / 2))); float d = naik(x, y) - hal(x, y), m = std::fabs(d); const float si = 0.1f; kum(x, y) += m <= th ? si * d : (d > 0 ? m - (1 - si) * th : (1 - si) * th - m); } });
+      naik = hal; }
+    for (size_t i = 0; i < sY.d.size(); i++) sY.d[i] = kum.d[i] + naik.d[i]; }
+  // Warna dibersihkan bersamaan untuk kedua bidang. Gumpalan yang tenaganya setara derau dibuang, tepi warna yang nyata dibiarkan.
+  { F32 nU = sU, nV = sV, hU, hV, kU(hw, hh, 0.f), kV(hw, hh, 0.f), e(hw, hh), E;
+    for (int t = 0; t < SC; t++) { if (sgC[t] < 3) { gauss(nU, hU, sgC[t]); gauss(nV, hV, sgC[t]); } else { halus(nU, hU, sgC[t]); halus(nV, hV, sgC[t]); }
+      bagi(hh, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < hw; x++) { float q = 1.2f / std::sqrt(ne(x, y)), l = tr2(x, y), a = (nU(x, y) - hU(x, y)) / (uU.ambil(t, l) * q), b = (nV(x, y) - hV(x, y)) / (uV.ambil(t, l) * q); e(x, y) = 0.5f * (a * a + b * b); } });
+      kotak(e, E, std::max(1, (int)std::lround(sgC[t] * 1.3f))); float lam = 4.5f * A.bersih;
+      bagi(hh, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < hw; x++) { float g = E(x, y), f = std::max(0.f, 1 - lam / std::max(1e-3f, g)), t1 = std::max(0.f, 1 - lam * 1.6f / std::max(1e-3f, e(x, y))); f = std::min(f, std::sqrt(t1) + 0.5f * f); kU(x, y) += f * (nU(x, y) - hU(x, y)); kV(x, y) += f * (nV(x, y) - hV(x, y)); } });
+      std::swap(nU, hU); std::swap(nV, hV); }
+    for (size_t i = 0; i < sU.d.size(); i++) { sU.d[i] = kU.d[i] + nU.d[i]; sV.d[i] = kV.d[i] + nV.d[i]; } }
   // Ke ruang linear.
   F32 C[3]; for (auto &x : C) x = F32(w, h); F32 L(w, h);
   bagi(h, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < w; x++) { float u = contoh(sU, x * 0.5f - 0.25f, y * 0.5f - 0.25f) - 128, v = contoh(sV, x * 0.5f - 0.25f, y * 0.5f - 0.25f) - 128, g = sY(x, y); float r0 = g + 1.402f * v, g0 = g - 0.344f * u - 0.714f * v, b0 = g + 1.772f * u; C[0](x, y) = keLinear(std::min(1.f, std::max(0.f, r0 / 255))); C[1](x, y) = keLinear(std::min(1.f, std::max(0.f, g0 / 255))); C[2](x, y) = keLinear(std::min(1.f, std::max(0.f, b0 / 255))); L(x, y) = luma(C[0](x, y), C[1](x, y), C[2](x, y)); } });
   // Hitam yang berkabut diturunkan sedikit, warna lampu jalan dinetralkan sebagian.
   vector<float> v; for (size_t i = 0; i < L.d.size(); i += 23) v.push_back(L.d[i]); float hitam = std::min(0.012f, persen(v, 0.004f) * 0.75f); double lg = 0, mr = 0, mg = 0, mb = 0; for (size_t i = 0; i < L.d.size(); i += 23) { lg += std::log(std::max(0.f, L.d[i] - hitam) + 6e-4f); if (L.d[i] < 0.8f) { mr += C[0].d[i]; mg += C[1].d[i]; mb += C[2].d[i]; } } lg = std::exp(lg / v.size());
   float kr = (float)std::pow((mg + 1e-6) / (mr + 1e-6), 0.28), kb = (float)std::pow((mg + 1e-6) / (mb + 1e-6), 0.28); kr = std::min(1.15f, std::max(0.82f, kr)); kb = std::min(1.3f, std::max(0.85f, kb));
-  float naik = (float)std::pow(0.15 / lg, 0.62); naik = std::min(9.f, std::max(1.f, naik)) * A.cerah;
+  float naik = (float)std::pow(0.15 / lg, 0.62); naik = std::min(18.f, std::max(1.f, naik)) * A.cerah;
   // Terang setempat dipadatkan supaya lampu tidak meledak dan bayangan tetap terbaca.
   F32 kl = kecilkan(L, 4); for (auto &x : kl.d) x = std::log2(std::max(0.f, x - hitam) * naik + 2e-3f); F32 ds = terpandu(kl, kl, std::max(6, kl.w / 36), 0.35f); F32 D = besarkan(ds, w, h);
+  // Di tempat yang hampir tanpa cahaya warnanya hanya tebakan, jadi dipudarkan menurut perbandingan cahaya dan derau.
+  float hitam8 = keSandi(hitam) * 255.f; auto derau1 = [&](int x, int y) { float l = tr2(std::min(hw - 1, x / 2), std::min(hh - 1, y / 2)), a = uY.ambil(0, l), b = uY.ambil(1, l), c = uY.ambil(2, l); return std::sqrt(a * a + b * b + c * c) * 1.3f; };
   float pj = -2.2f, padat = 0.68f; F32 Lh; gauss(L, Lh, 1.0f); float sm = 1.14f * A.warna;
   bagi(h, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < w; x++) { size_t i = (size_t)y * w + x; float l = std::max(0.f, L.d[i] - hitam) * naik + 1e-5f; float b = D.d[i], b2 = b > pj ? pj + (b - pj) * padat : pj + (b - pj) * 0.9f; float rinci = std::log2(l + 2e-3f) - b; float nl = std::exp2(b2 + rinci * 1.1f) - 1e-3f; nl = std::max(0.f, nl);
       float tj = (L.d[i] - Lh.d[i]) * naik * std::exp2(b2 - b) * 0.9f * A.tajam; float am = std::min(1.f, sW(std::min(hw - 1, x / 2), std::min(hh - 1, y / 2)) / std::max(1.f, 0.5f * n)); nl = std::max(0.f, nl + tj * am); nl = nl * (1 + nl / 6.f) / (1 + nl * 0.86f);
-      float q = nl / std::max(1e-5f, std::max(0.f, L.d[i] - hitam)); float o[3] = {std::max(0.f, C[0].d[i] - hitam) * q * kr, std::max(0.f, C[1].d[i] - hitam) * q, std::max(0.f, C[2].d[i] - hitam) * q * kb}; float ol = luma(o[0], o[1], o[2]); float js = 1 + (sm - 1) * 1.f; if (nl < 0.02f) js *= 0.55f + nl * 22.5f; for (int c = 0; c < 3; c++) { float t = ol + (o[c] - ol) * js; out[i * 4 + c] = (uint8_t)std::lround(keSandi(t) * 255.f); } } });
+      float q = nl / std::max(1e-5f, std::max(0.f, L.d[i] - hitam)); float o[3] = {std::max(0.f, C[0].d[i] - hitam) * q * kr, std::max(0.f, C[1].d[i] - hitam) * q, std::max(0.f, C[2].d[i] - hitam) * q * kb}; float ol = luma(o[0], o[1], o[2]); float js = sm; if (nl < 0.02f) js *= 0.55f + nl * 22.5f; { float y8 = std::max(0.f, sY.d[i] - hitam8), dr = derau1(x, y); js *= y8 * y8 / (y8 * y8 + 2.2f * dr * dr); } for (int c = 0; c < 3; c++) { float t = ol + (o[c] - ol) * js; out[i * 4 + c] = (uint8_t)std::lround(keSandi(t) * 255.f); } } });
   char t[96]; snprintf(t, sizeof t, "digabung rata-rata %.1f dari %d foto, diterangkan %.1f kali", rataGabung, n, naik); catatan = t;
 }
 

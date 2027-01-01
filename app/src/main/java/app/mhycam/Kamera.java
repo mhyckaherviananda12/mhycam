@@ -177,7 +177,9 @@ final class Kamera {
 
     private static <T> void isi(CaptureRequest.Builder b, CaptureRequest.Key<T> k, T v) { try { b.set(k, v); } catch (RuntimeException e) { /* HP ini tidak mengenalnya */ } }
 
-    private void mentah(CaptureRequest.Builder b) {
+    private void mentah(CaptureRequest.Builder b, boolean bintang) {
+        // Foto biasa tetap memakai peredam derau ringan dari kamera. Hanya foto bintang yang memerlukan gambar mentah.
+        if (!bintang) { isi(b, CaptureRequest.NOISE_REDUCTION_MODE, CameraMetadata.NOISE_REDUCTION_MODE_FAST); isi(b, CaptureRequest.EDGE_MODE, CameraMetadata.EDGE_MODE_OFF); return; }
         // Pembersih bintik bawaan dimatikan bila boleh, sebab ia ikut menghapus bintang redup.
         int[] n = c.get(CameraCharacteristics.NOISE_REDUCTION_AVAILABLE_NOISE_REDUCTION_MODES);
         if (punya(n, CameraMetadata.NOISE_REDUCTION_MODE_MINIMAL)) isi(b, CaptureRequest.NOISE_REDUCTION_MODE, CameraMetadata.NOISE_REDUCTION_MODE_MINIMAL);
@@ -202,7 +204,7 @@ final class Kamera {
             if (cara != 2) isi(b, CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_DAYLIGHT);
             isi(b, CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_OFF);
         }
-        mentah(b);
+        mentah(b, jauh);
         isi(b, CaptureRequest.JPEG_QUALITY, (byte) 98);
         isi(b, CaptureRequest.JPEG_ORIENTATION, putarJpeg);
         potong(b);
@@ -321,7 +323,7 @@ final class Kamera {
                 isi(b, CaptureRequest.CONTROL_AE_LOCK, true);
                 isi(b, CaptureRequest.CONTROL_AWB_LOCK, true);
                 Range<Integer> r = lajuPelan(); if (r != null) isi(b, CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, r);
-                mentah(b); isi(b, CaptureRequest.JPEG_QUALITY, (byte) 97); isi(b, CaptureRequest.JPEG_ORIENTATION, 0); potong(b);
+                mentah(b, false); isi(b, CaptureRequest.JPEG_QUALITY, (byte) 97); isi(b, CaptureRequest.JPEG_ORIENTATION, 0); potong(b);
             }
             if (b == null) return 0;
             if (punya(c.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES), CameraMetadata.CONTROL_AF_MODE_CONTINUOUS_PICTURE)) isi(b, CaptureRequest.CONTROL_AF_MODE, CameraMetadata.CONTROL_AF_MODE_CONTINUOUS_PICTURE);
