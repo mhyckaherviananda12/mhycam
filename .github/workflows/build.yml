@@ -64,12 +64,13 @@ jobs:
           python3 uji/langit_simulasi.py /tmp/sim 14 2016 1512
           # Foto HP disimpan miring dengan tanda arah, jadi tiruannya dibuat sama.
           python3 - <<'P'
-          import glob, os
+          import glob, os, numpy as np
           from PIL import Image
           os.makedirs('/tmp/foto', exist_ok=True)
-          for i, f in enumerate(sorted(glob.glob('/tmp/sim/satu_*.jpg'))):
-              a = Image.open(f); e = a.getexif(); e[274] = 6
+          for i, f in enumerate(sorted(glob.glob('/tmp/sim/f*.rgb'))):
+              a = Image.fromarray(np.fromfile(f, np.uint8).reshape(1512, 2016, 3)).rotate(90, expand=True); e = a.getexif(); e[274] = 6
               a.save('/tmp/foto/f_%04d.jpg' % i, quality=97, exif=e)
+          open('/tmp/foto/info.json', 'w').write('{"jenis":"bintang","rana":10,"waktu":1798800000000}')
           P
           ls /tmp/foto
           bash ci/run-emulator.sh

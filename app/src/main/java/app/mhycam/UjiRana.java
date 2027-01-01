@@ -42,6 +42,7 @@ final class UjiRana {
         catat("Kamera terdaftar " + resmi + ", ditemukan " + ids.size() + " (" + String.join(" ", ids) + ")");
         List<String> calon = new ArrayList<>();
         for (String s : ids) { try { keterangan(s, calon); } catch (Exception e) { catat("Kamera " + s + " tidak terbaca"); } }
+        if (calon.isEmpty() && k.belakang() != null) calon.add(k.belakang());
         ekstensi(ids);
         String terbaikId = null; int terbaikCara = -1; double terbaikRana = 0; int isoMaks = 3200;
         int total = Math.max(1, calon.size() * Kamera.CARA), ke = 0;

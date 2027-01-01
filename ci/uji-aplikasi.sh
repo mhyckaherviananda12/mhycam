@@ -32,26 +32,30 @@ layar 22_hasil_periksa
 js "window.kembali();'ok'" >/dev/null
 sleep 3
 
-if [ "$(js "!!(JSON.parse(Android.keadaan()).rana||{}).bisa")" = "true" ]; then
-  kosongkan
-  js "document.querySelector('#bRana').click();'ok'" >/dev/null; sleep 1
-  js "[].slice.call(document.querySelectorAll('#isiLembar button')).pop().click();'ok'" >/dev/null
-  tunggu_js "$(kabar_ada foto)" 90 && lulus "foto bintang pertama masuk ($(terakhir mulaiBintang))" || gagal "foto bintang pertama masuk ($(js 'JSON.stringify(window.catatan)'))"
-  sleep 1; layar 23_bintang_memotret
-  tunggu_js "window.catatan.filter(function(x){return x[0]==='foto'}).length>=3" 90
-  js "document.querySelector('#bRana').click();'ok'" >/dev/null
-  tunggu_js "$(kabar_ada hasil)" 150 && lulus "dihentikan lalu ditumpuk ($(terakhir hasil))" || gagal "dihentikan lalu ditumpuk ($(js 'JSON.stringify(window.catatan)'))"
-  sleep 1; layar 24_bintang_hasil
-  js "window.kembali();window.kembali();'ok'" >/dev/null
-  sleep 2
-else catat "Mode bintang langsung dilewati, kamera emulator tidak menahan rana panjang"; fi
+# Kamera emulator hanya sanggup rana 0,3 detik, jadi alur Mode Bintang diuji dengan rana pendek
+ID=$(grep -oE "^Kamera [0-9]+ belakang|nKamera [0-9]+ belakang" "$OUT/laporan-rana.txt" | grep -oE "[0-9]+" | head -1)
+printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name="rana">{&quot;bisa&quot;:true,&quot;id&quot;:&quot;%s&quot;,&quot;cara&quot;:0,&quot;rana&quot;:0.25,&quot;iso&quot;:1600}</string></map>\n' "$ID" > /tmp/setelan.xml
+adb push /tmp/setelan.xml /data/local/tmp/setelan.xml >/dev/null; adb shell chmod 666 /data/local/tmp/setelan.xml
+adb shell am force-stop $PKG
+adb shell "cat /data/local/tmp/setelan.xml | run-as $PKG sh -c 'cat > shared_prefs/setelan.xml'"
+adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 6; sambung_devtools >/dev/null 2>&1
+tunggu_js "$(kabar_ada siap)" 30
+js "document.querySelector('[data-mode=bintang]').click();document.querySelector('#rMenit [data-m=\"2\"]').click();document.querySelector('#bRana').click();'ok'" >/dev/null; sleep 1; layar 23_mulai
+js "[].slice.call(document.querySelectorAll('#isiLembar button')).pop().click();'ok'" >/dev/null
+sleep 2; layar 23_tunda
+tunggu_js "window.catatan.filter(function(x){return x[0]==='foto'}).length>=6" 90 && lulus "foto bintang masuk ($(terakhir mulaiBintang) $(terakhir foto))" || gagal "foto bintang masuk ($(js 'JSON.stringify(window.catatan)'))"
+layar 24_bintang_memotret
+js "document.querySelector('#bRana').click();'ok'" >/dev/null
+tunggu_js "$(kabar_ada hasil)" 150 && lulus "dihentikan lalu ditumpuk ($(terakhir hasil))" || gagal "dihentikan lalu ditumpuk ($(js 'JSON.stringify(window.catatan)'))"
+sleep 1; layar 25_bintang_hasil
+js "window.kembali();window.kembali();'ok'" >/dev/null
+tunggu_js "window.catatan.slice(-6).some(function(x){return x[0]==='siap'})" 20 && lulus "kamera menyala lagi sesudah menumpuk" || gagal "kamera menyala lagi sesudah menumpuk ($(js 'JSON.stringify(window.catatan.slice(-6))'))"
 
 # Foto langit tiruan dengan bintang sungguhan bergerak
 S=20270101_010101
 adb shell rm -rf /data/local/tmp/foto; adb push /tmp/foto /data/local/tmp/foto >/dev/null; adb shell chmod -R 777 /data/local/tmp/foto
 adb shell "run-as $PKG mkdir -p files/sesi/$S"
 for f in $(ls /tmp/foto); do adb shell "cat /data/local/tmp/foto/$f | run-as $PKG sh -c 'cat > files/sesi/$S/$f'"; done
-adb shell "run-as $PKG sh -c 'echo {\\\"jenis\\\":\\\"bintang\\\",\\\"rana\\\":10,\\\"waktu\\\":1798800000000} > files/sesi/$S/info.json'"
 catat "isi sesi $(adb shell "run-as $PKG ls files/sesi/$S | wc -l" | tr -d '\r') berkas"
 kosongkan
 js "Android.tumpuk('$S');'ok'" >/dev/null
@@ -74,7 +78,7 @@ js "window.kembali();'ok'" >/dev/null
 
 # Tekan otomatis, memakai kamera bawaan emulator
 adb shell pm grant $PKG android.permission.READ_MEDIA_IMAGES
-for p in CAMERA ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION RECORD_AUDIO; do adb shell pm grant com.android.camera2 android.permission.$p >/dev/null 2>&1; done
+for p in READ_MEDIA_IMAGES READ_MEDIA_VIDEO READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE CAMERA ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION RECORD_AUDIO; do adb shell pm grant com.android.camera2 android.permission.$p >/dev/null 2>&1; done
 adb shell am start -a android.media.action.STILL_IMAGE_CAMERA -p com.android.camera2 >/dev/null 2>&1
 sleep 8
 for t in "^(NEXT|Next)$" "No thanks|Deny|DENY" "^(NEXT|Next|OK|Got it|Done)$"; do python3 ci/ui.py has "$t" >/dev/null 2>&1 && python3 ci/ui.py tap "$t"; sleep 2; done
@@ -100,6 +104,7 @@ tunggu_js "$(kabar_ada hasil)||$(kabar_ada gagalTumpuk)||$(kabar_ada galat)" 120
 h=$(terakhir hasil)
 echo "$h" | grep -q '"jumlah":3' && lulus "tiga foto kamera bawaan ditumpuk ($h)" || gagal "tiga foto kamera bawaan ditumpuk ($(js 'JSON.stringify(window.catatan)'))"
 layar 43_hasil_bawaan
+{ adb shell content query --uri content://media/external/images/media --projection _id:_display_name:relative_path:is_pending; adb shell ls -la /sdcard/DCIM /sdcard/DCIM/Camera; adb shell dumpsys package $PKG | grep -A25 "runtime permissions"; adb logcat -d | grep -iE "CAM_|camera2" | tail -80; } > "$OUT/galeri.txt" 2>&1
 adb shell settings put secure enabled_accessibility_services '""'
 js "window.kembali();window.kembali();document.querySelector('#bSetelan').click();'ok'" >/dev/null; sleep 1; layar 50_setelan
 js "window.kembali();document.querySelector('#bMerah').click();'ok'" >/dev/null; sleep 1; layar 51_merah
