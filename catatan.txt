@@ -1,0 +1,30 @@
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderRelease
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:collectReleaseDependencies
+> Task :app:mergeDexRelease
+> Task :app:sdkReleaseDependencyData
+> Task :app:compileReleaseArtProfile
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798832864000.json
+
+BUILD SUCCESSFUL in 37s
+82 actionable tasks: 82 executed
+package: app.mhycam
+uses-permission: name='android.permission.CAMERA'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.READ_MEDIA_IMAGES'
+uses-permission: name='android.permission.READ_EXTERNAL_STORAGE' maxSdkVersion='32'
+uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='28'
+V2 Signer: certificate DN: CN=MhyCam, O=Pribadi, C=ID
+V2 Signer: certificate SHA-256 digest: 6d24f8c9e7c15fd40296e447ba741184cd389cac566fc1e379db4461f15a25b8
+V2 Signer: certificate SHA-1 digest: 9733bd42191db45c8edc41f089e1d9067a6b4ec1
+V2 Signer: certificate MD5 digest: 6f56cec8b9a92257ff5d68a8f73022ad
+rapi 16 KB
