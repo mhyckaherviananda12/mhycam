@@ -23,7 +23,7 @@ void GabungMalam::kumpulkan(const U8 &y, const U8 &u, const U8 &v) {
 }
 bool GabungMalam::intip(int dari, float cerah, vector<uint8_t> &out, int &iw, int &ih) const {
   if (!nk) return false; iw = kY.w; ih = kY.h; out.assign((size_t)iw * ih * 4, 255); float s1 = 1.f / nk; double lg = 0; int c = 0; for (size_t i = 0; i < kY.d.size(); i += 7) { lg += std::log(keLinear(std::min(1.f, kY.d[i] * s1 / 255)) + 6e-4f); c++; } lg = std::exp(lg / std::max(1, c));
-  float naik = std::min(18.f, std::max(1.f, (float)std::pow(0.15 / lg, 0.62))) * cerah; naik = 1 + (naik - 1) * (0.12f + 0.88f * std::min(1.f, nk / (float)std::max(1, dari)));
+  float naik = std::min(22.f, std::max(1.f, (float)std::pow(0.17 / lg, 0.78))) * cerah; naik = 1 + (naik - 1) * (0.12f + 0.88f * std::min(1.f, nk / (float)std::max(1, dari)));
   F32 u, v; halus(kU, u, 2.5f); halus(kV, v, 2.5f);
   bagi(ih, [&](int a, int z) { for (int y = a; y < z; y++) for (int x = 0; x < iw; x++) { size_t i = (size_t)y * iw + x; float g = kY.d[i] * s1, U0 = u.d[i] * s1 - 128, V0 = v.d[i] * s1 - 128, j = g * g / (g * g + 40.f), q[3] = {g + 1.402f * V0 * j, g - (0.344f * U0 + 0.714f * V0) * j, g + 1.772f * U0 * j}; for (int k = 0; k < 3; k++) { float l = keLinear(std::min(1.f, std::max(0.f, q[k] / 255))) * naik; l = l * (1 + l / 6.f) / (1 + l * 0.86f); out[i * 4 + k] = (uint8_t)std::lround(keSandi(std::min(1.f, l)) * 255); } } });
   return true;
@@ -80,9 +80,39 @@ struct Ukuran {
   float sem[KB]; void isi(int, int b, float v) { sem[b] = v; }
 };
 
+// Penggabungan beberapa pajanan lewat piramida, mengikuti gagasan HDR+. Masukan linear, keluaran sudah bersandi sRGB.
+static F32 susut(const F32 &a) { F32 t, o((a.w + 1) / 2, (a.h + 1) / 2); gauss(a, t, 1.0f); bagi(o.h, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < o.w; x++) o(x, y) = t.jepit(x * 2, y * 2); }); return o; }
+static F32 kembang(const F32 &a, int w, int h) { F32 o(w, h); bagi(h, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < w; x++) o(x, y) = contoh(a, x * 0.5f, y * 0.5f); }); return o; }
+static F32 paduPajanan(const F32 &L, float pendek, float nisbah, int np) {
+  vector<F32> P(np), W(np); F32 jml(L.w, L.h, 1e-6f);
+  for (int k = 0; k < np; k++) { float g = pendek * (np > 1 ? std::pow(nisbah, (float)k / (np - 1)) : nisbah); P[k] = F32(L.w, L.h); W[k] = F32(L.w, L.h); for (size_t i = 0; i < L.d.size(); i++) { float l = L.d[i] * g, e = keSandi(l < 0.7f ? l : 0.7f + 0.3f * (1 - std::exp(-(l - 0.7f) / 0.3f))); P[k].d[i] = e; float d = (e - 0.52f) / 0.21f, b = std::exp(-0.5f * d * d) + 1e-4f; if (k == np - 1 && e < 0.52f) b = 1; if (k == 0 && e > 0.52f) b = 1; W[k].d[i] = b; jml.d[i] += b; } }
+  for (auto &x : W) for (size_t i = 0; i < x.d.size(); i++) x.d[i] /= jml.d[i]; if (np == 1) return P[0];
+  int tk = 1; for (int s = std::min(L.w, L.h); s > 24; s /= 2) tk++; vector<F32> R(tk);
+  for (int k = 0; k < np; k++) { F32 a = std::move(P[k]), b = std::move(W[k]); for (int t = 0; t < tk; t++) { F32 lap = a, kecil; if (t < tk - 1) { kecil = susut(a); F32 k2 = kembang(kecil, a.w, a.h); for (size_t i = 0; i < lap.d.size(); i++) lap.d[i] -= k2.d[i]; } if (!k) R[t] = F32(a.w, a.h, 0.f); for (size_t i = 0; i < lap.d.size(); i++) R[t].d[i] += lap.d[i] * b.d[i]; if (t < tk - 1) { b = susut(b); a = std::move(kecil); } } }
+  F32 o = std::move(R[tk - 1]); for (int t = tk - 2; t >= 0; t--) { F32 k2 = kembang(o, R[t].w, R[t].h); for (size_t i = 0; i < k2.d.size(); i++) k2.d[i] += R[t].d[i]; o = std::move(k2); } for (auto &x : o.d) x = std::min(1.f, std::max(0.f, x)); return o;
+}
+// Koefisien saringan terpandu, supaya peta terang yang kecil bisa dipakai di ukuran penuh tanpa lingkaran cahaya di tepi benda.
+static void koefPandu(const F32 &I, const F32 &p, int r, float eps, F32 &a, F32 &b) {
+  F32 mI, mp, t1(I.w, I.h), t2(I.w, I.h), c1, c2; kotak(I, mI, r); kotak(p, mp, r); for (size_t i = 0; i < I.d.size(); i++) { t1.d[i] = I.d[i] * I.d[i]; t2.d[i] = I.d[i] * p.d[i]; } kotak(t1, c1, r); kotak(t2, c2, r);
+  for (size_t i = 0; i < I.d.size(); i++) { float v = c1.d[i] - mI.d[i] * mI.d[i], k = (c2.d[i] - mI.d[i] * mp.d[i]) / (v + eps); t1.d[i] = k; t2.d[i] = mp.d[i] - k * mI.d[i]; } kotak(t1, a, r); kotak(t2, b, r);
+}
+
+/* Terang tiap foto disamakan sebelum digabung. Beberapa foto pertama sering masih memakai setelan kamera yang lama, dan lampu listrik berkedip.
+   Yang bedanya terlalu jauh tidak dipakai, supaya tidak pernah menjadi acuan. */
+int GabungMalam::samakan() {
+  int n = (int)Y.size(); pakai.assign(n, 1); if (n < 2) return 0; const int GX = 16, GY = 12; vector<vector<float>> q(n, vector<float>(GX * GY)); vector<float> lin(256), rata(n); for (int i = 0; i < 256; i++) lin[i] = keLinear(i / 255.f);
+  bagi(n, [&](int s, int z) { for (int k = s; k < z; k++) { double semua = 0; for (int v = 0; v < GY; v++) for (int u = 0; u < GX; u++) { double t = 0; int c = 0; for (int y = v * h / GY; y < (v + 1) * h / GY; y += 7) { const uint8_t *p = Y[k].b(y); for (int x = u * w / GX; x < (u + 1) * w / GX; x += 7) { t += lin[p[x]]; c++; } } q[k][v * GX + u] = (float)(t / std::max(1, c)); semua += t / std::max(1, c); } rata[k] = (float)(semua / (GX * GY)); } }, 1);
+  vector<int> urut(n); for (int i = 0; i < n; i++) urut[i] = i; std::sort(urut.begin(), urut.end(), [&](int a, int b) { return rata[a] < rata[b]; }); int baku = urut[n / 2], hilang = 0;
+  for (int k = 0; k < n; k++) { if (k == baku) continue; vector<float> r; for (int i = 0; i < GX * GY; i++) if (q[baku][i] > 2e-4f && q[baku][i] < 0.8f && q[k][i] < 0.8f) r.push_back((q[k][i] + 2e-5f) / (q[baku][i] + 2e-5f)); if (r.size() < 12) continue; float t = persen(r, 0.5f);
+    if (t < 0.6f || t > 1.7f) { pakai[k] = 0; hilang++; continue; } if (std::fabs(t - 1) < 0.03f) continue;
+    uint8_t ty[256], tc[256]; float g = std::pow(1 / t, 1 / 2.2f); for (int i = 0; i < 256; i++) { ty[i] = (uint8_t)std::lround(std::min(1.f, keSandi(lin[i] / t)) * 255); tc[i] = (uint8_t)std::lround(std::min(255.f, std::max(0.f, 128 + (i - 128) * g))); } for (auto &x : Y[k].d) x = ty[x]; for (auto &x : U[k].d) x = tc[x]; for (auto &x : V[k].d) x = tc[x]; }
+  return hilang;
+}
+
 void GabungMalam::selesai(const AturanMalam &A, vector<uint8_t> &out) {
   int n = (int)Y.size(); out.assign((size_t)w * h * 4, 255); if (!n) return;
-  acuan = 0; for (int i = 1; i < std::min(n, 8); i++) if (tajamnya[i] > tajamnya[acuan] * 1.04f) acuan = i;
+  int buang = samakan();
+  acuan = -1; for (int i = 0, c = 0; i < n && c < 8; i++) if (pakai[i]) { c++; if (acuan < 0 || tajamnya[i] > tajamnya[acuan] * 1.04f) acuan = i; }
   I16 a0 = setengah(Y[acuan]), a1 = seperempat(a0), a2 = seperempat(a1); int hw = a0.w, hh = a0.h;
   // Derau kasar dari beda tetangga, satuan setengah ukuran (0 sampai 1020).
   float derau; { vector<float> v; for (int y = 4; y < hh - 4; y += 5) for (int x = 4; x < hw - 4; x += 5) v.push_back(std::fabs(4.f * a0(x, y) - a0(x - 1, y) - a0(x + 1, y) - a0(x, y - 1) - a0(x, y + 1))); derau = persen(v, 0.4f) / 0.5244f / 4.47f + 0.5f; }
@@ -92,7 +122,7 @@ void GabungMalam::selesai(const AturanMalam &A, vector<uint8_t> &out) {
   const float sgY[] = {0.8f, 1.6f, 3.2f, 6.4f, 12.8f}, sgC[] = {0.8f, 1.6f, 3.2f, 6.4f, 12.8f, 25.6f}; const int SY = 5, SC = 6; Ukuran uY(SY), uU(SC), uV(SC); int diukur = 0;
   F32 tr2(hw, hh); for (size_t i = 0; i < tr2.d.size(); i++) tr2.d[i] = a0.d[i] * 0.25f;
   float varW = -1; const int KT = 18; vector<float> var(KT, 2 * derau * derau); bool punyaVar = false; 
-  for (int k = 0; k < n; k++) { if (k == acuan) continue;
+  for (int k = 0; k < n; k++) { if (k == acuan || !pakai[k]) continue;
     I16 b0 = setengah(Y[k]), b1 = seperempat(b0), b2 = seperempat(b1);
     Medan m = cariGerak(a2, b2, nullptr, 1, 5, derau * P * 0.25f); halusGerak(m); m = cariGerak(a1, b1, &m, 4, 4, derau * P * 0.5f); halusGerak(m); m = cariGerak(a0, b0, &m, 4, 4, derau * P); halusGerak(m); halusPiksel(a0, b0, m);
     F32 d(hw, hh); bagi(hh, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < hw; x++) { Gerak g = ambil(m, (x + 0.5f) / P - 0.5f, (y + 0.5f) / P - 0.5f); d(x, y) = titik(b0, x + g.x, y + g.y) - a0(x, y); } });
@@ -134,16 +164,27 @@ void GabungMalam::selesai(const AturanMalam &A, vector<uint8_t> &out) {
   vector<float> v; for (size_t i = 0; i < L.d.size(); i += 23) v.push_back(L.d[i]); float hitam = std::min(0.012f, persen(v, 0.004f) * 0.75f); double lg = 0, mr = 0, mg = 0, mb = 0; for (size_t i = 0; i < L.d.size(); i += 23) { lg += std::log(std::max(0.f, L.d[i] - hitam) + 6e-4f); if (L.d[i] < 0.8f) { mr += C[0].d[i]; mg += C[1].d[i]; mb += C[2].d[i]; } } lg = std::exp(lg / v.size());
   // Warna kehijauan atau keunguan hampir selalu salah ukur, jadi dikoreksi lebih kuat. Suasana lampu kuning dibiarkan sebagian.
   double rg = std::log((mr + 1e-6) / (mg + 1e-6)), bg = std::log((mb + 1e-6) / (mg + 1e-6)), hj = std::min(0.3, std::max(-0.3, 0.55 * (rg + bg) / 2)), hg = std::min(0.22, std::max(-0.22, 0.28 * (rg - bg) / 2)); float kr = (float)std::exp(-hj - hg), kb = (float)std::exp(-hj + hg);
-  float naik = (float)std::pow(0.15 / lg, 0.62); naik = std::min(18.f, std::max(1.f, naik)) * A.cerah;
-  // Terang setempat dipadatkan supaya lampu tidak meledak dan bayangan tetap terbaca.
-  F32 kl = kecilkan(L, 4); for (auto &x : kl.d) x = std::log2(std::max(0.f, x - hitam) * naik + 2e-3f); F32 ds = terpandu(kl, kl, std::max(6, kl.w / 36), 0.35f); F32 D = besarkan(ds, w, h);
-  // Di tempat yang hampir tanpa cahaya warnanya hanya tebakan, jadi dipudarkan menurut perbandingan cahaya dan derau.
+  float naik = (float)std::pow(0.17 / lg, 0.84); naik = std::min(26.f, std::max(1.f, naik)) * A.cerah;
+  // Di tempat hampir tanpa cahaya warnanya hanya tebakan, jadi dipudarkan menurut perbandingan cahaya dan derau.
   float hitam8 = keSandi(hitam) * 255.f; auto derau1 = [&](int x, int y) { float l = tr2(std::min(hw - 1, x / 2), std::min(hh - 1, y / 2)), a = uY.ambil(0, l), b = uY.ambil(1, l), c = uY.ambil(2, l); return std::sqrt(a * a + b * b + c * c) * 1.3f; };
-  float pj = -2.2f, padat = 0.68f; F32 Lh; gauss(L, Lh, 1.0f); float sm = 1.14f * A.warna;
-  bagi(h, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < w; x++) { size_t i = (size_t)y * w + x; float l = std::max(0.f, L.d[i] - hitam) * naik + 1e-5f; float b = D.d[i], b2 = b > pj ? pj + (b - pj) * padat : pj + (b - pj) * 0.9f; float rinci = std::log2(l + 2e-3f) - b; float nl = std::exp2(b2 + rinci * 1.1f) - 1e-3f; nl = std::max(0.f, nl);
-      float tj = (L.d[i] - Lh.d[i]) * naik * std::exp2(b2 - b) * 0.9f * A.tajam; { float y8 = sY.d[i]; tj *= y8 * y8 / (y8 * y8 + 40.f); } float am = std::min(1.f, sW(std::min(hw - 1, x / 2), std::min(hh - 1, y / 2)) / std::max(1.f, 0.5f * n)); nl = std::max(0.f, nl + tj * am); nl = nl * (1 + nl / 6.f) / (1 + nl * 0.86f);
-      float q = nl / std::max(1e-5f, std::max(0.f, L.d[i] - hitam)); float o[3] = {std::max(0.f, C[0].d[i] - hitam) * q * kr, std::max(0.f, C[1].d[i] - hitam) * q, std::max(0.f, C[2].d[i] - hitam) * q * kb}; float ol = luma(o[0], o[1], o[2]); float js = sm; if (nl < 0.02f) js *= 0.55f + nl * 22.5f; { float y8 = std::max(0.f, sY.d[i] - hitam8), dr = derau1(x, y); js *= y8 * y8 / (y8 * y8 + 2.2f * dr * dr + 6.f); } for (int c = 0; c < 3; c++) { float t = ol + (o[c] - ol) * js; out[i * 4 + c] = (uint8_t)std::lround(keSandi(t) * 255.f); } } });
-  char t[160]; snprintf(t, sizeof t, "digabung rata-rata %.1f dari %d foto, diterangkan %.1f kali, terang masuk %.1f", rataGabung, n, naik, terangMasuk); catatan = t;
+  // Dari satu hasil gabungan dibuat beberapa pajanan, dari yang menjaga lampu sampai yang membuka bayangan, lalu tiap bagian mengambil yang paling pas.
+  const float malamnya = std::min(1.f, std::max(0.f, (60.f - terangMasuk) / 50.f));
+  F32 kl = kecilkan(L, 4); for (auto &x : kl.d) x = std::max(0.f, x - hitam); float sorot = std::max(0.02f, persen(kl.d, 0.995f)), pendek = std::min(naik, 0.9f / sorot), nisbah = std::min(malamnya > 0.5f ? 12.f : 8.f, naik / pendek); pendek = naik / nisbah; int np = nisbah < 1.15f ? 1 : nisbah < 3.f ? 2 : nisbah < 7.f ? 3 : 4;
+  F32 ga, gb; { F32 padu = paduPajanan(kl, pendek, nisbah, np); F32 I(kl.w, kl.h), G(kl.w, kl.h); for (size_t i = 0; i < I.d.size(); i++) { I.d[i] = std::log2(kl.d[i] * naik + 2e-3f); G.d[i] = std::log2(keLinear(padu.d[i]) + 6e-4f) - std::log2(kl.d[i] + 6e-4f / naik); } koefPandu(I, G, std::max(3, kl.w / 90), 0.06f, ga, gb); }
+  F32 Lh, Lk; gauss(L, Lh, 0.9f); gauss(L, Lk, 2.4f); const float sm = (1.13f + 0.17f * malamnya) * A.warna, lekuk = 0.42f - 0.1f * malamnya, sudut = 0.38f * std::min(1.f, std::max(0.f, (14.f - terangMasuk) / 12.f));
+  bagi(h, [&](int s, int z) { for (int y = s; y < z; y++) for (int x = 0; x < w; x++) { size_t i = (size_t)y * w + x; float l0 = std::max(0.f, L.d[i] - hitam), u = (x + 0.5f) / 4 - 0.5f, v = (y + 0.5f) / 4 - 0.5f; float lg2 = std::log2(l0 * naik + 2e-3f), g = std::exp2(contoh(ga, u, v) * lg2 + contoh(gb, u, v)); g = std::min(g, naik * 1.5f);
+      float y8 = sY.d[i], yakin = y8 * y8 / (y8 * y8 + 40.f), am = std::min(1.f, sW(std::min(hw - 1, x / 2), std::min(hh - 1, y / 2)) / std::max(1.f, 0.5f * n)); float tj = ((L.d[i] - Lh.d[i]) * 0.85f + (Lh.d[i] - Lk.d[i]) * 0.3f) * g * A.tajam * yakin * am; float bt = 0.6f * l0 * g + 0.01f; tj = std::min(bt, std::max(-bt, tj));
+      float nl = std::max(0.f, l0 * g + tj); { float px = (x - w * 0.5f) / (w * 0.5f), py = (y - h * 0.5f) / (h * 0.5f), r2 = (px * px + py * py) * 0.5f; nl *= 1 - sudut * r2 * r2; }
+      // Lengkung huruf S. Hitam tetap hitam dan bagian tengah lebih berisi.
+      float e = keSandi(std::min(1.2f, nl) / (1 + 0.1f * nl * nl)); e = std::min(1.f, e); e = e + lekuk * (e * e * (3 - 2 * e) - e) * (e < 0.5f ? 0.8f : 1.f); float nl2 = keLinear(std::max(0.f, e));
+      float q = nl2 / std::max(1e-5f, l0); float o[3] = {std::max(0.f, C[0].d[i] - hitam) * q * kr, std::max(0.f, C[1].d[i] - hitam) * q, std::max(0.f, C[2].d[i] - hitam) * q * kb}; float ol = luma(o[0], o[1], o[2]), mx = std::max(o[0], std::max(o[1], o[2])), mn = std::min(o[0], std::min(o[1], o[2])), jn = mx > 1e-5f ? (mx - mn) / mx : 0;
+      // Warna pucat diangkat lebih banyak daripada warna yang sudah pekat. Hijau dan biru sedikit dikuatkan.
+      float js = sm * (1 + 0.22f * (1 - jn)) * (o[0] < mx ? 1.05f : 1.f); { float yy = std::max(0.f, y8 - hitam8), dr = derau1(x, y); js *= yy * yy / (yy * yy + 2.2f * dr * dr + 6.f); }
+      // Kalau satu warna hampir penuh, ketiganya diturunkan bersama supaya lampu dan benda terang tetap berwarna, tidak menjadi putih.
+      float p[3], pm = 0; for (int c = 0; c < 3; c++) { p[c] = std::max(0.f, ol + (o[c] - ol) * js); pm = std::max(pm, p[c]); }
+      float tk = pm > 0.75f ? (0.75f + 0.25f * (1 - std::exp(-(pm - 0.75f) / 0.25f))) / pm : 1.f, kc = std::min(C[0].d[i], std::min(C[1].d[i], C[2].d[i])), putih = std::min(1.f, std::max(0.f, (kc - 0.85f) / 0.13f));
+      for (int c = 0; c < 3; c++) { float t = p[c] * tk; t += (pm * tk - t) * putih; out[i * 4 + c] = (uint8_t)std::lround(std::min(1.f, keSandi(t)) * 255.f); } } });
+  char t[160]; snprintf(t, sizeof t, "digabung rata-rata %.1f dari %d foto, diterangkan %.1f kali, terang masuk %.1f, dibuang %d", rataGabung, n, naik, terangMasuk, buang); catatan = t;
 }
 
 }  // namespace mc

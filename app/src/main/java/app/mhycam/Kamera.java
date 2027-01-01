@@ -57,6 +57,7 @@ final class Kamera {
     private CaptureRequest.Builder pratinjau;
     float perbesar = 1f;
     int putarJpeg;   // dititipkan ke JPEG supaya foto tegak
+    String fokusnya = ""; // keterangan fokus foto terakhir, untuk laporan
 
     Kamera(Context x) {
         cm = (CameraManager) x.getSystemService(Context.CAMERA_SERVICE);
@@ -311,8 +312,29 @@ final class Kamera {
         return h;
     }
 
+    private void picu(int v) {
+        if (ses == null || pratinjau == null) return;
+        try { isi(pratinjau, CaptureRequest.CONTROL_AF_TRIGGER, v); ses.capture(pratinjau.build(), null, hd); } catch (CameraAccessException | RuntimeException e) { Log.w(LOG, "Fokus tidak terkunci", e); }
+        finally { isi(pratinjau, CaptureRequest.CONTROL_AF_TRIGGER, CameraMetadata.CONTROL_AF_TRIGGER_IDLE); }
+    }
+
+    /**
+     * Fokus dikunci selama satu rentetan. Titik yang disentuh pengguna tetap dipakai. Kalau tempatnya terlalu gelap untuk fokus otomatis,
+     * lensa ditaruh di jarak yang membuat benda sekitar dua meter sampai jauh sama tajamnya. Hasilnya true bila fokus otomatis perlu dikunci.
+     */
+    private boolean fokus(CaptureRequest.Builder b) {
+        int[] ada = c.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES); TotalCaptureResult a = akhir; Integer st = a == null ? null : a.get(CaptureResult.CONTROL_AF_STATE); Float j = a == null ? null : a.get(CaptureResult.LENS_FOCUS_DISTANCE), dekat = c.get(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE);
+        Integer m = pratinjau == null ? null : pratinjau.get(CaptureRequest.CONTROL_AF_MODE); fokusnya = "keadaan " + st + " jarak " + j + " terdekat " + dekat;
+        boolean gagal = st != null && (st == CameraMetadata.CONTROL_AF_STATE_PASSIVE_UNFOCUSED || st == CameraMetadata.CONTROL_AF_STATE_NOT_FOCUSED_LOCKED), disentuh = m != null && m == CameraMetadata.CONTROL_AF_MODE_AUTO;
+        if (gagal && dekat != null && dekat > 0 && punya(ada, CameraMetadata.CONTROL_AF_MODE_OFF)) { isi(b, CaptureRequest.CONTROL_AF_MODE, CameraMetadata.CONTROL_AF_MODE_OFF); isi(b, CaptureRequest.LENS_FOCUS_DISTANCE, 0.25f); fokusnya += " dipindah ke jauh"; return false; }
+        if (disentuh) { isi(b, CaptureRequest.CONTROL_AF_MODE, CameraMetadata.CONTROL_AF_MODE_AUTO); MeteringRectangle[] r = pratinjau.get(CaptureRequest.CONTROL_AF_REGIONS); if (r != null) isi(b, CaptureRequest.CONTROL_AF_REGIONS, r); return false; }
+        if (!punya(ada, CameraMetadata.CONTROL_AF_MODE_CONTINUOUS_PICTURE)) return false;
+        isi(b, CaptureRequest.CONTROL_AF_MODE, CameraMetadata.CONTROL_AF_MODE_CONTINUOUS_PICTURE); return true;
+    }
+
     /** Rentetan n foto YUV atau JPEG untuk Mode Malam. Mengembalikan banyaknya foto yang diterima. */
-    int rentetan(int n, long ns, int iso, int cara, final SaatFoto t, long batasMs) {
+    /** lebihGelap di atas 1 membuat foto sengaja lebih gelap supaya lampu dan langit tidak putih polos. diam berarti HP tidak dipegang. */
+    int rentetan(int n, long ns, int iso, int cara, double lebihGelap, boolean diam, final SaatFoto t, long batasMs) {
         final int[] ke = {0};
         final CountDownLatch l = new CountDownLatch(n);
         baca.setOnImageAvailableListener(r -> {
@@ -329,10 +351,14 @@ final class Kamera {
                 isi(b, CaptureRequest.CONTROL_AE_LOCK, true);
                 isi(b, CaptureRequest.CONTROL_AWB_LOCK, true);
                 Range<Integer> r = lajuPelan(); if (r != null) isi(b, CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, r);
+                Range<Integer> ev = c.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_RANGE); android.util.Rational lk = c.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP);
+                if (lebihGelap > 1.05 && ev != null && lk != null && lk.floatValue() > 0) isi(b, CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION, Math.max(ev.getLower(), (int) -Math.round(Math.log(lebihGelap) / Math.log(2) / lk.floatValue())));
                 mentah(b, false); isi(b, CaptureRequest.JPEG_QUALITY, (byte) 97); isi(b, CaptureRequest.JPEG_ORIENTATION, 0); potong(b);
             }
             if (b == null) return 0;
-            if (punya(c.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES), CameraMetadata.CONTROL_AF_MODE_CONTINUOUS_PICTURE)) isi(b, CaptureRequest.CONTROL_AF_MODE, CameraMetadata.CONTROL_AF_MODE_CONTINUOUS_PICTURE);
+            boolean kunci = fokus(b);
+            if (punya(c.get(CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION), CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON)) isi(b, CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, diam ? CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_OFF : CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON);
+            if (kunci) picu(CameraMetadata.CONTROL_AF_TRIGGER_START);
             b.addTarget(baca.getSurface());
             for (int i = 0; i < n; i++) q.add(b.build());
             ses.captureBurst(q, new CameraCaptureSession.CaptureCallback() {
@@ -340,6 +366,7 @@ final class Kamera {
                 @Override public void onCaptureFailed(CameraCaptureSession s, CaptureRequest w, CaptureFailure f) { l.countDown(); }
             }, hd);
             l.await(batasMs, TimeUnit.MILLISECONDS);
+            if (kunci) picu(CameraMetadata.CONTROL_AF_TRIGGER_CANCEL);
         } catch (Exception e) { Log.w(LOG, "Rentetan gagal", e); }
         baca.setOnImageAvailableListener(null, null);
         return ke[0];

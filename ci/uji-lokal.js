@@ -22,6 +22,7 @@ module.exports = async (page, catat, out) => {
   catat(Math.abs(b[0] - 0.75) < 0.01 && b[2] > 300 && b[3] <= b[4], 'gambar kamera 3 banding 4 dan tombol muat di layar', b.map(x => +x.toFixed(2)).join(' '));
   catat(await js(() => panggil.some(x => x[0] === 'bidang' && x[3] > 300)), 'letak kamera dikirim ke Android');
 
+  await js(() => kabar('diam', { ya: true })); await tunggu(150); catat(await js(() => document.querySelector('#cTripod').textContent === 'HP diam' && document.querySelector('#cTripod').getAttribute('aria-pressed') === 'true' && /dipanjangkan/.test(document.querySelector('#ket').textContent)), 'HP yang diam dikenali sendiri'); await lihat('01b_diam'); await js(() => kabar('diam', { ya: false }));
   await klik('#bRana'); catat(await js(() => panggil.some(x => x[0] === 'jepret' && x[1] === true)), 'tombol memotret mode malam');
   await js(() => { kabar('jepret', { jumlah: 15, lama: 18000, rana: 1 }); for (let i = 1; i < 7; i++) kabar('foto', { ke: i, dari: 15, gambar: true }); }); await tunggu(900);
   catat(await js(() => !document.querySelector('#lihat').hidden && /^1[5-8]$/.test(document.querySelector('#detik').textContent) && /6 dari 15 foto/.test(document.querySelector('#sKecil').textContent)), 'mode malam menampilkan gambar sementara dan kemajuan', await js(() => document.querySelector('#status').textContent));
@@ -50,11 +51,31 @@ module.exports = async (page, catat, out) => {
   catat(/21 dari 56/.test(await js(() => document.querySelector('#sKecil').textContent)), 'hitungan foto tampil');
   await klik('#bRana'); catat(await js(() => panggil.some(x => x[0] === 'berhenti')), 'tombol berhenti bekerja');
   await js(() => { kabar('mulaiTumpuk', { sesi: '20270101_210000' }); kabar('kemajuan', { teks: 'Menumpuk foto 20 dari 56', persen: 62 }); }); await tunggu(200); await lihat('11_menumpuk');
-  await js(() => { S0.unshift({ sesi: '20270101_210000', ada: true, satu: true, tumpukan: true, jenis: 'bintang', waktu: Date.now(), versi: 2, dipakai: 56, jumlah: 56, rana: 10, sejajar: true, bintang: 300, langkah: [2, 4, 6, 9, 13, 21, 30, 44] }); kabar('hasil', S0[0]); kabar('selesaiOlah', {}); }); await tunggu(500); await lihat('12_hasil');
+  await js(() => { const j = 864e5; for (let i = 3; i < 9; i++) S0.push({ sesi: '2026123' + i % 2 + '_2' + i + '0000', ada: true, jenis: i % 3 ? 'foto' : 'malam', waktu: Date.now() - j * (i < 6 ? 1 : 3), versi: 1, jumlah: 8 }); S0.unshift({ sesi: '20270101_210000', ada: true, tumpukan: true, jenis: 'bintang', waktu: Date.now(), versi: 2, dipakai: 56, jumlah: 56, rana: 10, sejajar: true, bintang: 300 }); kabar('hasil', S0[0]); kabar('selesaiOlah', {}); }); await tunggu(500); await lihat('12_hasil');
+  catat(await js(() => document.querySelectorAll('#hasil .waktu').length === 0 && !/Satu foto|dtk/.test(document.querySelector('#hasil').textContent)), 'halaman hasil hanya berisi foto jadinya');
+  const kiniSrc = () => js(() => galeri.kini().src), sesi = s => (s.match(/sesi\/(\d+_\d+)/) || [])[1];
+  // Sentuhan sungguhan lewat protokol Chrome, sama dengan jari di layar.
+  const cdp = await page.target().createCDPSession(), jari = (t, p) => cdp.send('Input.dispatchTouchEvent', { type: t, touchPoints: p.map((q, i) => ({ x: q[0], y: q[1], id: i })) });
+  const geser = async (a, b) => { await jari('touchStart', [a]); for (let i = 1; i <= 6; i++) { await jari('touchMove', [[a[0] + (b[0] - a[0]) * i / 6, a[1] + (b[1] - a[1]) * i / 6]]); await tunggu(16); } await jari('touchEnd', []); await tunggu(480); };
+  const ketuk = async p => { await jari('touchStart', [p]); await jari('touchEnd', []); };
+  await geser([300, 420], [60, 430]); catat(sesi(await kiniSrc()) === '20270101_200000' && await js(() => document.querySelector('#bEdit').hidden), 'geser ke kiri membuka foto berikutnya', await kiniSrc()); await lihat('12b_geser');
+  await geser([60, 420], [320, 430]); catat(sesi(await kiniSrc()) === '20270101_210000', 'geser ke kanan kembali ke foto sebelumnya');
+  await geser([60, 420], [320, 430]); catat(sesi(await kiniSrc()) === '20270101_210000', 'di foto pertama tidak bisa digeser lagi');
+  await ketuk([190, 400]); await tunggu(60); await ketuk([190, 400]); await tunggu(500); catat(await js(() => galeri.skala() > 2 && /hasil\.jpg/.test(galeri.kini().src)), 'ketuk dua kali memperbesar dengan ukuran penuh', await js(() => galeri.skala() + ' ' + galeri.kini().src)); await lihat('12c_besar');
+  await ketuk([190, 400]); await tunggu(60); await ketuk([190, 400]); await tunggu(500); catat(await js(() => galeri.skala() === 1), 'ketuk dua kali lagi kembali utuh');
+  await jari('touchStart', [[150, 400], [230, 400]]); for (let i = 1; i < 6; i++) await jari('touchMove', [[150 - i * 12, 400], [230 + i * 12, 400]]); await jari('touchEnd', []); await tunggu(200); catat(await js(() => galeri.skala() > 1.8), 'cubit memperbesar', String(await js(() => galeri.skala()))); await ketuk([190, 400]); await tunggu(60); await ketuk([190, 400]); await tunggu(450);
+  await ketuk([190, 400]); await tunggu(600); catat(await js(() => document.querySelector('#hasil').classList.contains('polos')), 'sekali ketuk menyembunyikan tombol'); await lihat('12d_polos'); await ketuk([190, 400]); await tunggu(600);
+  await klik('#bBagi'); catat(await js(() => panggil.some(x => x[0] === 'bagikan' && x[1] === '20270101_210000')), 'bagikan foto yang tampil');
+  await klik('#bEdit'); await tunggu(250); await lihat('12e_edit');
   await js(() => { const r = document.querySelector('#g1'); r.value = 1.5; r.dispatchEvent(new Event('input')); }); await tunggu(250);
   catat(await js(() => { const x = panggil.find(x => x[0] === 'coba'); return x && JSON.parse(x[2])[1] === 1.5; }), 'geseran Bima Sakti mengirim pratinjau');
-  await klik('#bSimpan'); catat(await js(() => panggil.some(x => x[0] === 'simpan' && x[3] === false)), 'simpan ukuran penuh');
-  await js(() => window.kembali()); await tunggu(300); await lihat('13_album');
+  await js(() => window.kembali()); catat(await js(() => document.querySelector('.layar.tampil').id === 'hasil' && !document.querySelector('#hasil').classList.contains('edit') && +document.querySelector('#g1').value === 1), 'tombol kembali membatalkan edit');
+  await klik('#bEdit'); await klik('#bSimpan'); catat(await js(() => panggil.some(x => x[0] === 'simpan' && x[3] === false)), 'simpan ukuran penuh'); await js(() => { S0[0].versi = 3; kabar('tersimpan', S0[0]); kabar('selesaiOlah', {}); }); await tunggu(200); catat(await js(() => !document.querySelector('#hasil').classList.contains('edit') && /v=3/.test(galeri.kini().src)), 'sesudah disimpan kembali ke foto');
+  await geser([190, 300], [195, 520]); catat(await js(() => document.querySelector('.layar.tampil').id === 'kamera'), 'tarik ke bawah menutup foto');
+  await klik('#bAlbum'); await tunggu(200); catat(sesi(await kiniSrc()) === '20270101_210000', 'kotak hasil langsung membuka foto terbaru');
+  await klik('#bSemua'); await tunggu(300); await lihat('13_album'); catat(await js(() => document.querySelectorAll('#kisi button').length === 8 && [...document.querySelectorAll('#kisi h2')].map(e => e.textContent)[0] === 'Hari ini'), 'semua foto dikelompokkan menurut hari', await js(() => [...document.querySelectorAll('#kisi h2')].map(e => e.textContent).join(', ')));
+  await js(() => document.querySelectorAll('#kisi button')[3].click()); await tunggu(200); await js(() => { Android.hapus = id => { S0.splice(S0.findIndex(s => s.sesi === id), 1); }; }); await js(() => { const h = S0[3].sesi; window.hapusIni = h; }); await klik('#bHapus'); await tunggu(150); await lihat('13b_hapus'); await js(() => { [...document.querySelectorAll('#isiLembar button')].find(b => b.textContent === 'Hapus').click(); }); await tunggu(200);
+  catat(await js(() => S0.length === 7 && !S0.some(s => s.sesi === hapusIni) && document.querySelector('.layar.tampil').id === 'hasil'), 'hapus berpindah ke foto berikutnya'); await js(() => window.kembali()); catat(await js(() => document.querySelector('.layar.tampil').id === 'album'), 'kembali ke semua foto');
   await js(() => window.kembali()); await klik('#bSetelan'); await tunggu(200); await lihat('14_setelan');
   await js(() => window.kembali()); catat(await js(() => window.kembali() === false), 'tombol kembali keluar dari layar utama');
   await klik('#bMerah'); await tunggu(150); await lihat('15_merah');

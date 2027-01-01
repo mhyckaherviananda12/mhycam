@@ -49,13 +49,15 @@ final class Sesi {
     static List<Sesi> semua(Context c) { List<Sesi> o = new ArrayList<>(); File[] l = akar(c).listFiles(File::isDirectory); if (l != null) { Arrays.sort(l, Collections.reverseOrder()); for (File f : l) o.add(new Sesi(f)); } return o; }
     static void rapikan(Context c) {
         int n = 0, t = 0;
-        for (Sesi s : semua(c)) { if (++n > SISA) { s.hapus(); continue; } File f = s.f("tumpukan.bin"); if (!f.exists()) continue; if (++t > 1) for (File m : s.mentah()) m.delete(); if (t > SISA_TUMPUKAN) f.delete(); }
+        for (Sesi s : semua(c)) { if (++n > SISA) { s.hapus(); continue; } if (s.f("hasil.jpg").exists()) s.bersihkan(); File f = s.f("tumpukan.bin"); if (!f.exists()) continue; if (++t > 1) for (File m : s.mentah()) m.delete(); if (t > SISA_TUMPUKAN) f.delete(); }
     }
 
     File f(String n) { return new File(folder, n); }
     List<File> mentah() { File[] l = folder.listFiles((d, n) -> n.matches("f_\\d+\\.jpg")); if (l == null) return new ArrayList<>(); Arrays.sort(l); return new ArrayList<>(Arrays.asList(l)); }
     void taruh(String k, Object v) { try { info.put(k, v); } catch (JSONException e) { /* tidak mungkin */ } }
     void simpan() { try (FileOutputStream o = new FileOutputStream(f("info.json"))) { o.write(info.toString().getBytes(StandardCharsets.UTF_8)); } catch (IOException e) { Log.w(Kamera.LOG, "Catatan sesi gagal", e); } }
+    /** Sesudah hasilnya jadi, gambar sementara dari waktu memotret tidak disimpan lagi. */
+    void bersihkan() { File[] l = folder.listFiles((d, n) -> n.matches("(langsung\\d*|sekarang|terakhir|coba)\\.jpg|langsung\\.bin")); if (l != null) for (File x : l) x.delete(); }
     void hapus() { File[] l = folder.listFiles(); if (l != null) for (File x : l) x.delete(); folder.delete(); }
 
     /** Semua foto sesi ini, baik yang dijepret sendiri maupun yang diambil dari galeri. */

@@ -51,6 +51,8 @@ layar 24_bintang_memotret
 js "document.querySelector('#bRana').click();'ok'" >/dev/null
 tunggu_js "$(kabar_ada hasil)" 150 && lulus "dihentikan lalu ditumpuk ($(terakhir hasil))" || gagal "dihentikan lalu ditumpuk ($(js 'JSON.stringify(window.catatan)'))"
 sleep 1; layar 25_bintang_hasil
+sisa=$(adb shell "run-as $PKG sh -c 'ls files/sesi/*/'" | tr -d '\r' | grep -cE 'langsung|sekarang|terakhir')
+[ "$sisa" = 0 ] && lulus "gambar sementara dibuang sesudah hasilnya jadi" || gagal "gambar sementara dibuang sesudah hasilnya jadi ($sisa)"
 js "window.kembali();window.kembali();'ok'" >/dev/null
 tunggu_js "window.catatan.slice(-6).some(function(x){return x[0]==='siap'})" 20 && lulus "kamera menyala lagi sesudah menumpuk" || gagal "kamera menyala lagi sesudah menumpuk ($(js 'JSON.stringify(window.catatan.slice(-6))'))"
 
@@ -69,14 +71,16 @@ echo "$h" | grep -q '"dipakai":14' && echo "$h" | grep -q '"sejajar":true' && lu
 echo "$h" | grep -q '"lebar":2016,"tinggi":1512' && lulus "hasil tegak sesuai tanda arah" || gagal "hasil tegak sesuai tanda arah"
 sleep 2; layar 31_bintang_hasil
 adb exec-out run-as $PKG cat files/sesi/$S/hasil.jpg > "$OUT/bintang.jpg"
+js "document.querySelector('#bEdit').click();'ok'" >/dev/null
 js "(function(){var r=document.querySelector('#g1');r.value=1.6;r.dispatchEvent(new Event('input'));return 'ok'})()" >/dev/null
 tunggu_js "$(kabar_ada coba)" 40 && lulus "geseran mengubah pratinjau" || gagal "geseran mengubah pratinjau"
 sleep 1; layar 32_digeser
 js "document.querySelector('#bSimpan').click();'ok'" >/dev/null
 tunggu_js "$(kabar_ada tersimpan)" 60 && lulus "simpan ukuran penuh" || gagal "simpan ukuran penuh"
-kosongkan; js "document.querySelector('#bTiff').click();'ok'" >/dev/null
+sleep 1; layar 32b_tersimpan
+kosongkan; js "document.querySelector('#bEdit').click();document.querySelector('#bTiff').click();'ok'" >/dev/null
 tunggu_js "$(kabar_ada pesan)" 60 && lulus "TIFF tersimpan ($(terakhir pesan))" || gagal "TIFF tersimpan ($(terakhir galat))"
-js "window.kembali();'ok'" >/dev/null; sleep 1; layar 33_album
+js "window.kembali();document.querySelector('#bSemua').click();'ok'" >/dev/null; sleep 2; layar 33_album
 js "window.kembali();'ok'" >/dev/null
 
 # Memotret dengan kamera bawaan emulator lalu kembali

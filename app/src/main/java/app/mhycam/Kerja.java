@@ -34,6 +34,7 @@ final class Kerja {
     private final Context c;
     private final Kabar kabar;
     final Kamera k;
+    private final Gerak gerak;
     private final ExecutorService kam = Executors.newSingleThreadExecutor(), olah = Executors.newSingleThreadExecutor();
     private final SharedPreferences pref;
     private SurfaceTexture st;
@@ -44,7 +45,7 @@ final class Kerja {
     private int format;
     Size layar = new Size(4, 3);
 
-    Kerja(Context c, Kabar kabar) { this.c = c.getApplicationContext(); this.kabar = kabar; k = new Kamera(this.c); pref = c.getSharedPreferences("setelan", Context.MODE_PRIVATE); }
+    Kerja(Context c, Kabar kabar) { this.c = c.getApplicationContext(); this.kabar = kabar; k = new Kamera(this.c); pref = c.getSharedPreferences("setelan", Context.MODE_PRIVATE); gerak = new Gerak(this.c, d -> kabar.kirim("diam", o("ya", d))); olah.execute(() -> Sesi.rapikan(this.c)); }
 
     static JSONObject o(Object... a) { JSONObject j = new JSONObject(); try { for (int i = 0; i + 1 < a.length; i += 2) j.put((String) a[i], a[i + 1] == null ? JSONObject.NULL : a[i + 1]); } catch (JSONException e) { /* tidak mungkin */ } return j; }
     private void kemajuan(String s, int p) { kabar.kirim("kemajuan", o("teks", s, "persen", p)); }
@@ -56,8 +57,8 @@ final class Kerja {
     /* ---------- Pratinjau ---------- */
 
     void permukaan(SurfaceTexture t) { kam.execute(() -> { if (muka != null) { k.tutup(); muka.release(); muka = null; } st = t; if (t != null) nyalakan(); }); }
-    void keDepan() { depan = true; kam.execute(this::nyalakan); }
-    void keBelakang() { depan = false; batal = true; UjiRana u = uji; if (u != null) u.batal = true; k.batalkan(); kam.execute(k::tutup); }
+    void keDepan() { depan = true; gerak.mulai(); kam.execute(this::nyalakan); }
+    void keBelakang() { gerak.berhenti(); depan = false; batal = true; UjiRana u = uji; if (u != null) u.batal = true; k.batalkan(); kam.execute(k::tutup); }
 
     private void nyalakan() {
         if (!depan || menumpuk || st == null || c.checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
@@ -83,11 +84,14 @@ final class Kerja {
 
     /* ---------- Mode Foto dan Mode Malam ---------- */
 
-    /** terang adalah rata-rata gambar pratinjau 0 sampai 255, dipakai menaksir seberapa kurang cahayanya. */
-    void jepret(boolean malam, boolean statis, int miring, double terang) {
+    /** terang adalah rata-rata gambar pratinjau 0 sampai 255, dipakai menaksir seberapa kurang cahayanya. sorot adalah bagian gambar yang sudah putih polos. */
+    void jepret(boolean malam, boolean tripod, int miring, double terang, double sorot) {
         if (sibuk) return;
         if (mengolah) { kabar.kirim("pesan", o("teks", "Foto sebelumnya masih diolah")); return; }
         sibuk = true;
+        // Goyangan dibaca saat tombol ditekan, bukan saat kamera mulai.
+        final float goyang = gerak.rata(); final boolean statis = tripod || malam && goyang >= 0 && goyang < Gerak.DIAM, sandar = goyang >= 0 && goyang < Gerak.SANDAR;
+        final double redup = malam ? Math.max(1, Math.min(1.8, 1 + 8 * (sorot - 0.03))) : Math.max(1, Math.min(2.6, 1 + 12 * (sorot - 0.015)));
         kam.execute(() -> {
             long g = 0;
             try {
@@ -97,21 +101,25 @@ final class Kerja {
                 Long e = Kamera.rana(k.akhir); Integer i = Kamera.iso(k.akhir); JSONObject r = rana();
                 // Makin gelap makin banyak fotonya, sebab cahaya yang terkumpul menentukan bersihnya hasil.
                 boolean gelap = e != null && i != null && (double) e * i > 3e10 || i != null && i >= 1000;
-                int n = !malam ? 8 : gelap ? (statis ? 30 : 24) : 15;
+                int n = !malam ? (redup > 1.05 ? 10 : 8) : gelap ? (statis ? 30 : 24) : 15;
                 if (malam && e != null && i != null && r != null && r.optDouble("rana", 0) >= 0.5 && k.id.equals(r.optString("id"))) {
                     // Rana lebih panjang dengan ISO lebih kecil menghasilkan foto malam yang jauh lebih bersih.
                     // Kalau kamera otomatis sudah mentok dan gambarnya tetap gelap, kekurangannya ditaksir dari terang pratinjau.
                     int isoMaks = r.optInt("iso", 3200); boolean mentok = i >= isoMaks * 0.8 && e > 6e7;
                     double kali = mentok && terang >= 0 ? Math.max(1, Math.min(200, 0.06 / Math.pow(Math.max(0.8, terang) / 255, 2.2))) : 1, perlu = (double) e * i * kali, mau;
-                    if (statis) mau = Math.max(2.5e8, Math.min(Math.min(4, r.optDouble("rana")) * 1e9, perlu / 800)); else mau = Math.min(kali > 2 ? 3.3e8 : gelap ? 2e8 : 1.25e8, perlu / 100);
-                    if (mau > e * 1.3) { ns = (long) mau; iso = (int) Math.max(50, Math.min(isoMaks, perlu / mau)); n = statis ? (int) Math.max(6, Math.min(15, Math.round(2.4e10 / mau))) : kali > 2 ? 14 : 16; }
-                    if (kali > 6 && !statis) kabar.kirim("saran", o("teks", "Tempatnya sangat gelap. Sandarkan HP lalu nyalakan HP di tripod, hasilnya jauh lebih terang"));
+                    perlu /= redup;
+                    // Batas rana mengikuti goyangan. Dipegang paling lama sepertiga detik, diam sampai satu detik, dan di tripod sampai empat detik.
+                    double batasPegang = goyang < 0 ? (kali > 2 ? 0.333 : gelap ? 0.2 : 0.125) : sandar ? 0.333 : Math.max(0.1, Math.min(0.333, 0.006 / goyang * (kali > 2 ? 1.4 : 1)));
+                    if (statis) mau = Math.max(2.5e8, Math.min(Math.min(tripod ? 4 : 1, r.optDouble("rana")) * 1e9, perlu / 800)); else mau = Math.min(batasPegang * 1e9, perlu / 100);
+                    // Tiga foto pertama biasanya masih memakai setelan lama, jadi dilebihkan. Mesin penggabung membuangnya sendiri.
+                    if (mau > e * 1.3) { ns = (long) mau; iso = (int) Math.max(50, Math.min(isoMaks, perlu / mau)); n = 3 + (statis ? (int) Math.max(6, Math.min(15, Math.round((tripod ? 2.4e10 : 1e10) / mau))) : 15); }
+                    if (kali > 6 && !statis) kabar.kirim("saran", o("teks", "Tempatnya sangat gelap. Sandarkan HP di benda yang diam, hasilnya jauh lebih terang"));
                 }
                 final int banyak = n; final long[] p = {0}; final int lebar = k.baca.getWidth(), tinggi = k.baca.getHeight();
                 p[0] = g = Mesin.malamBaru(lebar, tinggi);
                 if (malam) Mesin.malamPantau(p[0]);
                 final double tiap = (ns > 0 ? ns : e == null ? 6e7 : e) / 1e6;
-                kabar.kirim("jepret", o("jumlah", n, "lama", Math.max(900, n * tiap + (ns > 0 ? ns / 1e6 + 400 : 300)), "rana", tiap / 1000));
+                kabar.kirim("jepret", o("jumlah", n, "lama", Math.max(900, n * tiap + (ns > 0 ? ns / 1e6 + 400 : 300)), "rana", tiap / 1000, "diam", statis));
                 final int tegak = (k.arah() + miring + 360) % 360; final long[] gambarPada = {0}; final Bitmap[] sementara = {null};
                 final boolean jpg = format == ImageFormat.JPEG; final int[] masuk = {0}; final Bitmap[] b = {null};
                 Kamera.SaatFoto terima = (ke, im, h) -> {
@@ -128,11 +136,11 @@ final class Kerja {
                     }
                     kabar.kirim("foto", o("ke", masuk[0], "dari", banyak, "gambar", tampil));
                 };
-                int dapat = k.rentetan(n, ns, iso, r == null ? 0 : Math.max(0, r.optInt("cara")), terima, 12_000 + n * Math.max(900, ns / 1_000_000L * 2));
+                int dapat = k.rentetan(n, ns, iso, r == null ? 0 : Math.max(0, r.optInt("cara")), redup, statis, terima, 12_000 + n * Math.max(900, ns / 1_000_000L * 2));
                 if (ns > 0 && masuk[0] < 2) {
                     // Rana paksa ditolak di susunan ini, jadi diulang dengan pengatur otomatis.
                     Log.w(Kamera.LOG, "Rana paksa gagal di Mode Malam"); k.batalkan(); Mesin.malamHapus(p[0]); masuk[0] = 0; ns = 0; iso = 0; p[0] = g = Mesin.malamBaru(lebar, tinggi); Mesin.malamPantau(p[0]);
-                    dapat = k.rentetan(n, 0, 0, 0, terima, 12_000 + n * 900L);
+                    dapat = k.rentetan(n, 0, 0, 0, redup, statis, terima, 12_000 + n * 900L);
                 }
                 if (b[0] != null) b[0].recycle(); if (sementara[0] != null) sementara[0].recycle();
                 if (masuk[0] < 2) {
@@ -149,12 +157,12 @@ final class Kerja {
                         kabar.kirim("olah", o("teks", "Menggabungkan " + masuk[0] + " foto"));
                         boolean lain = putar == 90 || putar == 270; int w = lebar & ~1, t = tinggi & ~1;
                         h = Bitmap.createBitmap(lain ? t : w, lain ? w : t, Bitmap.Config.ARGB_8888);
-                        String cat = Mesin.malamSelesai(m, malam ? new float[] {1.1f, 1, 1, 1} : new float[] {0.8f, 1, 1, 0.8f}, putar, h);
+                        String cat = Mesin.malamSelesai(m, malam ? new float[] {1.1f, 1, 1, 1} : new float[] {1, 1, 1, 0.8f}, putar, h);
                         Mesin.malamHapus(m); m = 0;
                         if (cat == null) { galat("Foto gagal digabung"); return; }
                         Sesi s = Sesi.baru(c, malam ? "malam" : "foto"); File f = s.f("hasil.jpg");
                         if (!Sesi.tulis(h, f, 96)) { s.hapus(); galat("Penyimpanan HP penuh"); return; }
-                        s.taruh("jumlah", masuk[0]); s.taruh("catatan", cat); s.taruh("rana", ranaNs / 1e9); s.taruh("iso", isoPakai); s.taruh("layar", Math.round(terang)); TotalCaptureResult af = k.akhirFoto; if (af != null && Kamera.rana(af) != null) s.taruh("tercatat", Kamera.rana(af) / 1e9 + " detik ISO " + Kamera.iso(af)); tandai(f, ranaNs / 1e9, isoPakai);
+                        s.taruh("jumlah", masuk[0]); s.taruh("catatan", cat); s.taruh("rana", ranaNs / 1e9); s.taruh("iso", isoPakai); s.taruh("layar", Math.round(terang)); s.taruh("goyang", Math.round(goyang * 1e4) / 1e4); s.taruh("redup", Math.round(redup * 100) / 100.0); s.taruh("fokus", k.fokusnya); TotalCaptureResult af = k.akhirFoto; if (af != null && Kamera.rana(af) != null) s.taruh("tercatat", Kamera.rana(af) / 1e9 + " detik ISO " + Kamera.iso(af)); tandai(f, ranaNs / 1e9, isoPakai);
                         kecilkan(s); simpanGaleri(s, f, "jpg", "image/jpeg"); s.simpan(); Sesi.rapikan(c);
                         kabar.kirim("hasil", ringkas(s));
                     } catch (OutOfMemoryError | RuntimeException x) { Log.w(Kamera.LOG, "Foto gagal diolah", x); galat("Foto gagal diolah, memori HP tidak cukup"); }
@@ -274,7 +282,7 @@ final class Kerja {
                 if (e != null) { kabar.kirim("gagalTumpuk", o("teks", e, "sesi", id)); return; }
                 s.taruh("aturan", new org.json.JSONArray(java.util.Arrays.asList(1, 1, 1, 1, 1)));
                 tandai(s.f("hasil.jpg"), s.info.optDouble("rana", 0) * s.info.optInt("dipakai", 1), s.info.optInt("iso", 0));
-                kecilkan(s); simpanGaleri(s, s.f("hasil.jpg"), "jpg", "image/jpeg"); s.simpan(); Sesi.rapikan(c);
+                kecilkan(s); simpanGaleri(s, s.f("hasil.jpg"), "jpg", "image/jpeg"); s.simpan(); s.bersihkan(); Sesi.rapikan(c);
                 kabar.kirim("hasil", ringkas(s));
             } finally { mengolah = menumpuk = false; kabar.kirim("selesaiOlah", o()); kam.execute(this::nyalakan); }
         });
@@ -304,7 +312,7 @@ final class Kerja {
                     if (!Tumpuk.olah(s, aturan(at), 1, s.f("hasil.jpg"))) { galat("Gagal menyimpan"); return; }
                     tandai(s.f("hasil.jpg"), s.info.optDouble("rana", 0) * s.info.optInt("dipakai", 1), s.info.optInt("iso", 0));
                     try { s.info.put("aturan", new org.json.JSONArray(at)); } catch (JSONException e) { /* biarkan */ }
-                    kecilkan(s); simpanGaleri(s, s.f("hasil.jpg"), "jpg", "image/jpeg"); s.simpan(); kabar.kirim("tersimpan", ringkas(s));
+                    kecilkan(s); simpanGaleri(s, s.f("hasil.jpg"), "jpg", "image/jpeg"); s.simpan(); s.bersihkan(); kabar.kirim("tersimpan", ringkas(s));
                 }
             } catch (OutOfMemoryError | RuntimeException e) { Log.w(Kamera.LOG, "Simpan gagal", e); galat("Memori HP tidak cukup"); }
             finally { kabar.kirim("selesaiOlah", o()); }
@@ -337,14 +345,8 @@ final class Kerja {
         } catch (IOException | RuntimeException x) { Log.w(Kamera.LOG, "Keterangan foto tidak tertulis", x); }
     }
 
-    /** Nomor foto dari tiap hasil sementara yang tersimpan, berurutan. */
-    private static org.json.JSONArray langkah(Sesi s) {
-        java.util.TreeSet<Integer> t = new java.util.TreeSet<>(); String[] l = s.folder.list(); if (l != null) for (String n : l) if (n.matches("langsung\\d{1,4}\\.jpg")) t.add(Integer.parseInt(n.replaceAll("\\D", "")));
-        return new org.json.JSONArray(t);
-    }
-
     JSONObject ringkas(Sesi s) {
-        JSONObject j = o("sesi", s.id, "ada", s.f("hasil.jpg").exists(), "satu", s.f("terakhir.jpg").exists(), "langkah", langkah(s), "tumpukan", s.f("tumpukan.bin").exists(), "mentah", s.daftarFoto().size(), "versi", s.f("layar.jpg").lastModified());
+        JSONObject j = o("sesi", s.id, "ada", s.f("hasil.jpg").exists(), "satu", s.f("terakhir.jpg").exists(), "tumpukan", s.f("tumpukan.bin").exists(), "mentah", s.daftarFoto().size(), "versi", s.f("layar.jpg").lastModified());
         try { java.util.Iterator<String> i = s.info.keys(); while (i.hasNext()) { String q = i.next(); if (!q.equals("foto")) j.put(q, s.info.get(q)); } } catch (JSONException e) { /* tidak mungkin */ }
         return j;
     }
@@ -352,7 +354,7 @@ final class Kerja {
     /** Laporan kamera ditambah catatan lima foto terakhir, supaya penyebab hasil yang kurang bagus bisa dilacak. */
     String laporan() {
         StringBuilder b = new StringBuilder(); JSONObject r = rana(); b.append(r == null ? "MhyCam " + BuildConfigLokal.VERSI + ", kamera belum diperiksa\n" : r.optString("laporan")); int n = 0;
-        for (Sesi s : Sesi.semua(c)) { if (++n > 5) break; JSONObject i = s.info; b.append("Foto ").append(s.id).append(' ').append(i.optString("jenis")).append(", ").append(i.optInt("jumlah")).append(" foto, rana ").append(i.optDouble("rana", 0)).append(" ISO ").append(i.optInt("iso")).append(", tercatat ").append(i.optString("tercatat", "kosong")).append(", terang layar ").append(i.optInt("layar", -1)).append(", ").append(i.optString("catatan")).append(i.has("dipakai") ? " dipakai " + i.optInt("dipakai") + " bintang " + i.optInt("bintang") + " lama " + i.optInt("lama") : "").append('\n'); }
+        for (Sesi s : Sesi.semua(c)) { if (++n > 5) break; JSONObject i = s.info; b.append("Foto ").append(s.id).append(' ').append(i.optString("jenis")).append(", ").append(i.optInt("jumlah")).append(" foto, rana ").append(i.optDouble("rana", 0)).append(" ISO ").append(i.optInt("iso")).append(", tercatat ").append(i.optString("tercatat", "kosong")).append(", terang layar ").append(i.optInt("layar", -1)).append(", goyang ").append(i.optDouble("goyang", -1)).append(", diredupkan ").append(i.optDouble("redup", 1)).append(", fokus ").append(i.optString("fokus", "kosong")).append(", ").append(i.optString("catatan")).append(i.has("dipakai") ? " dipakai " + i.optInt("dipakai") + " bintang " + i.optInt("bintang") + " lama " + i.optInt("lama") : "").append('\n'); }
         return b.toString();
     }
 

@@ -18,7 +18,7 @@ class GabungMalam {
   bool pantau = false; bool intip(int dari, float cerah, vector<uint8_t> &rgba, int &iw, int &ih) const;
   int banyak() const { return (int)Y.size(); }
  private:
-  vector<U8> Y, U, V; vector<float> tajamnya;
+  vector<U8> Y, U, V; vector<float> tajamnya; vector<char> pakai; int samakan();
   F32 kY, kU, kV, k0; int nk = 0; void kumpulkan(const U8 &y, const U8 &u, const U8 &v);
 };
 
