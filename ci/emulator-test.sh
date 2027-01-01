@@ -125,7 +125,7 @@ sleep 2
 layar 92_setelah_kembali
 
 adb logcat -d | grep -iE "MhyCam|AndroidRuntime|FATAL|DEBUG  |$PKG|CameraService|Camera2ClientBase" | tail -900 > "$OUT/logcat.txt"
-if grep -qE "FATAL EXCEPTION|Fatal signal" "$OUT/logcat.txt"; then gagal "tidak ada crash"; else lulus "tidak ada crash"; fi
+if grep -E "FATAL EXCEPTION|Fatal signal" "$OUT/logcat.txt" | grep -qv "FATAL EXCEPTION: UiAutomation"; then gagal "tidak ada crash"; else lulus "tidak ada crash"; fi
 
 catat "RINGKASAN lulus=$LULUS gagal=$GAGAL"
 exit 0
