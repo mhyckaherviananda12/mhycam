@@ -1,0 +1,19 @@
+Laporan kamera MhyCam 1.0.15
+HP Google sdk_gphone64_x86_64, Android 13, sdk_gphone64_x86_64-userdebug 13 TE1A.240213.009 12342917 dev-keys
+Kamera terdaftar 1, ditemukan 1 (1)
+Kamera 1 belakang, tingkat LEVEL 3, kemampuan 0, 1, 2, 5, 6, 4, 7, 3, 18, 19, manual ya, RAW ya 1856x1392 , rana 0.00000 sampai 0.30 detik, ISO 100 sampai 1600, lensa 3.3 mm bukaan 2.8, JPEG 1856x1392, YUV 1856x1392, laju [[15, 15], [5, 30], [15, 30], [30, 30]]
+Kunci khusus pabrik di kamera 1 ada 7, com.google.pixel.experimental2016.3a.hybrid_ae_enable com.google.pixel.experimental2017.request.disable_hdrplus com.google.internal.ProcessingMode com.google.internal.thermal_throttling com.google.internal.OutputIntent com.google.pixel.experimental2019.SensorModeFullFov com.google.internal.Video60to30FPSThermalThrottle 
+Keterangan pabrik kamera 1 com.google.internal.hdrplus.PayloadFrames [[0]]; 
+Kamera 1 cara 1 minta 0.1 detik, tercatat 0.100 detik, ISO 100, fokus 0.0, waktu nyata 0.2 detik, terang 248, merah 252 hijau 245 biru 251
+Kamera 1 cara 1 minta 1.0 detik, tercatat 0.100 detik, ISO 100, fokus 0.0, waktu nyata 0.2 detik, terang 246, merah 251 hijau 243 biru 249, tidak ditahan
+Kamera 1 cara 1 minta 0.5 detik, tercatat 0.100 detik, ISO 100, fokus 0.0, waktu nyata 0.2 detik, terang 245, merah 250 hijau 242 biru 248, tidak ditahan
+Kamera 1 cara 2 minta 0.1 detik, tercatat 0.100 detik, ISO 100, fokus 0.0, waktu nyata 0.2 detik, terang 248, merah 252 hijau 245 biru 251
+Kamera 1 cara 2 minta 1.0 detik, tercatat 0.100 detik, ISO 100, fokus 0.0, waktu nyata 0.2 detik, terang 246, merah 251 hijau 243 biru 249, tidak ditahan
+Kamera 1 cara 2 minta 0.5 detik, tercatat 0.100 detik, ISO 100, fokus 0.0, waktu nyata 0.2 detik, terang 245, merah 250 hijau 242 biru 248, tidak ditahan
+Kamera 1 cara 3 minta 0.1 detik, tercatat 0.100 detik, ISO 100, fokus 0.0, waktu nyata 0.2 detik, terang 248, merah 252 hijau 245 biru 251
+Kamera 1 cara 3 minta 1.0 detik, tercatat 0.100 detik, ISO 100, fokus 0.0, waktu nyata 0.2 detik, terang 246, merah 251 hijau 243 biru 249, tidak ditahan
+Kamera 1 cara 3 minta 0.5 detik, tercatat 0.100 detik, ISO 100, fokus 0.0, waktu nyata 0.2 detik, terang 247, merah 252 hijau 244 biru 251, tidak ditahan
+Kamera 1 cara 4 minta 0.1 detik, tercatat 0.100 detik, ISO 100, fokus 0.0, waktu nyata 0.2 detik, terang 248, merah 252 hijau 245 biru 251
+Kamera 1 cara 4 minta 1.0 detik, tercatat 0.100 detik, ISO 100, fokus 0.0, waktu nyata 0.2 detik, terang 246, merah 251 hijau 243 biru 249, tidak ditahan
+Kamera 1 cara 4 minta 0.5 detik, tercatat 0.100 detik, ISO 100, fokus 0.0, waktu nyata 0.2 detik, terang 245, merah 250 hijau 242 biru 248, tidak ditahan
+HASIL rana tidak bisa dipaksa dari aplikasi lain

@@ -1,0 +1,118 @@
+Row: 0 _id=1000000020, _display_name=MhyCam_20270101_195221_195222.jpg, relative_path=Pictures/MhyCam/, is_pending=0
+Row: 1 _id=1000000021, _display_name=MhyCam_20270101_195245_195246.jpg, relative_path=Pictures/MhyCam/, is_pending=0
+Row: 2 _id=1000000022, _display_name=MhyCam_20270101_195324_195346.jpg, relative_path=Pictures/MhyCam/, is_pending=0
+Row: 3 _id=1000000023, _display_name=MhyCam_20270101_010101_195406.jpg, relative_path=Pictures/MhyCam/, is_pending=0
+Row: 4 _id=1000000024, _display_name=MhyCam_20270101_010101_195420.jpg, relative_path=Pictures/MhyCam/, is_pending=0
+Row: 5 _id=1000000025, _display_name=MhyCam_20270101_010101.tif, relative_path=Pictures/MhyCam/, is_pending=0
+Row: 6 _id=1000000026, _display_name=IMG_20270101_195511.jpg, relative_path=Pictures/, is_pending=0
+Row: 7 _id=1000000027, _display_name=IMG_20270101_195518.jpg, relative_path=Pictures/, is_pending=0
+Row: 8 _id=1000000028, _display_name=IMG_20270101_195525.jpg, relative_path=Pictures/, is_pending=0
+Row: 9 _id=1000000029, _display_name=MhyCam_20270101_195538_195543.jpg, relative_path=Pictures/MhyCam/, is_pending=0
+ls: /sdcard/DCIM/Camera: No such file or directory
+total 0
+      runtime permissions:
+        android.permission.READ_MEDIA_IMAGES: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.CAMERA: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+
+Queries:
+  system apps queryable: false
+  queries via forceQueryable:
+  queries via package name:
+    app.mhycam:
+      com.android.camera2
+  queries via component:
+    com.google.android.settings.intelligence:
+      app.mhycam
+  queryable via interaction:
+    User 0:
+      [com.android.localtransport,com.android.inputdevices,com.android.server.telecom,com.android.location.fused,android,com.android.keychain,com.android.settings,com.android.emulator.multidisplay,com.android.providers.settings,com.android.wallpaperbackup,com.android.dynsystem]:
+        app.mhycam
+      com.android.cameraextensions:
+        app.mhycam
+      [com.google.android.gms,com.google.android.gsf]:
+        app.mhycam
+      com.google.android.webview:
+        app.mhycam
+      com.google.android.inputmethod.latin:
+        app.mhycam
+      com.google.android.providers.media.module:
+01-01 19:55:25.584  3995 14646 I CAM_FlashBasedPhotoCmd: running flash-auto command: com.android.camera.one.v2.photo.zsl.ZslImageCaptureCommand@733ba0
+01-01 19:55:25.584  3995 14646 I CAM_ZSLImageCaptureCmd: ZSL image available
+01-01 19:55:25.584  3995 14646 D CAM_ProcessingSvcMgr: Task added. Queue size now: 3
+01-01 19:55:25.584  3995 14646 V CAM_ImageBackend: Received an opened image: 3/2
+01-01 19:55:25.584  3995 14646 V CAM_ImageBackend: Setting an image reference count of 2   Total refs = 2
+01-01 19:55:25.584  3995 14646 D CAM_CommandExecutor: Executing command: PictureTakerCommand{command=com.android.camera.one.v2.photo.FlashBasedPhotoCommand@84a0ca3} END
+01-01 19:55:25.596  3995 14679 V CAM_ImageBackend: Ref release.  Total refs = 2
+01-01 19:55:25.598  3995 14681 I CAM_JpegUtilNative: Compressing jpeg with size = (1856, 1392); y-channel pixel stride = 1; y-channel row stride =  1856; cb-channel pixel stride = 1; cb-channel row stride =  928; cr-channel pixel stride = 1; cr-channel row stride =  928; crop = [(0, 0) - (1856, 1392)]; rotation = 3 * 90 deg. 
+01-01 19:55:25.604  3995 14680 V CAM_TaskRGBPreview: TIMER_END Rendering preview YUV buffer available, w=232 h=174 of subsample 8
+01-01 19:55:25.604  3995 14680 V CAM_TaskRGBPreview: TIMER_BEGIN Starting Native Java YUV420-to-RGB Circular Conversion
+01-01 19:55:25.604  3995 14680 V CAM_TaskRGBPreview: 	 Y-Plane Size=232x174
+01-01 19:55:25.604  3995 14680 V CAM_TaskRGBPreview: 	 U-Plane Size=928 Pixel Stride=1
+01-01 19:55:25.604  3995 14680 V CAM_TaskRGBPreview: 	 V-Plane Size=928 Pixel Stride=1
+01-01 19:55:25.608  3995 14680 V CAM_TaskRGBPreview: TIMER_END Starting Native Java YUV420-to-RGB Circular Conversion
+01-01 19:55:25.608  3995 14680 V CAM_ImageBackend: Ref release.  Total refs = 1
+01-01 19:55:25.610  3995  3995 V CAM_CameraActivity: onSessionQueued: camera_session://google.com/1af93597-e635-44d4-b473-f0e35aab909c
+01-01 19:55:25.614  3995  3995 V CAM_FilmstripView: suggesting item bounds: 1080x2209
+01-01 19:55:25.614  3995  3995 V CAM_FilmstripView: getRecycledView, recycled=false
+01-01 19:55:25.614  3995  3995 I CAM_FilmstripView: [ViewItem:0] mData.renderThumbnail()
+01-01 19:55:25.614  3995  3995 D CAM_FilmstripView: onFilmstripItemInserted()
+01-01 19:55:25.803  3995 14679 V CAM_Storage: session bitmap cache size: 0
+01-01 19:55:25.804  3995  3995 V CAM_CameraActivity: onSessionUpdated: camera_session://google.com/1af93597-e635-44d4-b473-f0e35aab909c
+01-01 19:55:25.804  3995  3995 V CAM_FilmstripView: updateViewItem() - updating data with the same item
+01-01 19:55:25.804  3995  3995 D CAM_FilmstripView: updateViewItem(bufferIndex: 2)
+01-01 19:55:25.805  3995  3995 D CAM_FilmstripView: updateViewItem() - mIsUserScrolling: false
+01-01 19:55:25.805  3995  3995 D CAM_FilmstripView: updateViewItem() - mController.isScrolling() - false
+01-01 19:55:25.808  3995 14681 V CAM_ImageBackend: Ref release.  Total refs = 0
+01-01 19:55:25.808  3995 14681 V CAM_ImageBackend: Ref release close.
+01-01 19:55:25.811  3995 14682 V CAM_ImageBackend: Release of image occurred.  Good fun. Total Images Open/Closed = 3/3
+01-01 19:55:25.942  3995  3995 V CAM_CameraDataAdapter: new photos query return num items: 0
+01-01 19:55:26.020  3995  3995 V CAM_CameraDataAdapter: new photos query return num items: 0
+01-01 19:55:26.032  3995 14681 I CAM_Storage: Image with uri: content://media/external/images/media/1000000028 was published to the MediaStore
+01-01 19:55:26.046  3995  3995 V CAM_CameraDataAdapter: new photos query return num items: 0
+01-01 19:55:26.046  3995  3995 V CAM_CameraActivity: onSessionDone:camera_session://google.com/1af93597-e635-44d4-b473-f0e35aab909c
+01-01 19:55:26.082  3995  3995 I CAM_FilmstripView: [ViewItem:0] mData.renderTiny()
+01-01 19:55:26.083  3995  3995 V CAM_FilmstripView: updateViewItem() - recycling old data item and setting new
+01-01 19:55:26.085  3995  3995 D CAM_FilmstripView: updateViewItem(bufferIndex: 2)
+01-01 19:55:26.085  3995  3995 D CAM_FilmstripView: updateViewItem() - mIsUserScrolling: false
+01-01 19:55:26.085  3995  3995 D CAM_FilmstripView: updateViewItem() - mController.isScrolling() - false
+01-01 19:55:26.085  3995  3995 I CAM_FilmstripView: [ViewItem:0] mData.renderThumbnail()
+01-01 19:55:30.424  3995  3995 V CAM_QuickActivity: START onPause: Activity = com.android.camera.CameraActivity@611f927
+01-01 19:55:30.424  3995  3995 V CAM_QuickActivity: onPause --> onPauseTasks()
+01-01 19:55:30.425  3995  3995 V CAM_Profiler: [  0.000ms][ui] GUARD: CameraActivity.onPause - START
+01-01 19:55:30.432  3995  3995 V CAM_Profiler: [  0.000ms][ui] GUARD: CaptureModule.closeCamera() - START
+01-01 19:55:30.442  3995  3995 V CAM_Profiler: [  8.803ms][ui] GUARD: CaptureModule.closeCamera() - [ 8.803ms] mCameraOpenCloseLock.acquire()
+01-01 19:55:30.443  3995  3995 D CAM_LoggingImageReader: Closing: ImageReader{width=1856, height=1392, format=YUV_420_888}
+01-01 19:55:30.445   423  1539 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:55:30.445   423  1539 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:55:30.445   423  1539 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:55:30.445   423  1539 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:55:30.614  3995  3995 I CAM_Profiler: [182.088ms][ui] GUARD: CaptureModule.closeCamera() - [173.285ms] mCamera.close()
+01-01 19:55:30.614  3995  3995 I CAM_Profiler: [182.361ms][ui] GUARD: CaptureModule.closeCamera() - STOP
+01-01 19:55:30.615  3995  3995 V CAM_LcyLocProvider: stopping location updates
+01-01 19:55:30.617  3995  3995 D CAM_LcyLocProvider: stopReceivingLocationUpdates
+01-01 19:55:30.617  3995  3995 V CAM_CameraActivity: onPause closing camera
+01-01 19:55:30.617  3995  3995 V CAM_CameraController: Closing camera
+01-01 19:55:30.618  3995  3995 I CAM_Profiler: [193.323ms][ui] GUARD: CameraActivity.onPause - STOP
+01-01 19:55:30.618  3995  3995 V CAM_QuickActivity: END onPause: Activity = com.android.camera.CameraActivity@611f927
+01-01 19:55:30.669   423  1127 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 10208, UID 10174)
+01-01 19:55:30.669   423  1127 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:55:30.776  3995  3995 V CAM_QuickActivity: START onStop: Activity = com.android.camera.CameraActivity@611f927
+01-01 19:55:30.776  3995  3995 D CAM_LcyLocProvider: disconnect
+01-01 19:55:30.777  3995  3995 V CAM_QuickActivity: END onStop: Activity = com.android.camera.CameraActivity@611f927
+01-01 19:55:31.104   292  6586 I GCH_HalUtils: ==== [0]stream_id 0, type 0, format 34, res 1024x768, usage 256, is_phy 0, phy_cam_id 0, group_id -1
+01-01 19:55:31.104   292  6586 I GCH_HalUtils: ==== [1]stream_id 1, type 0, format 35, res 1856x1392, usage 3, is_phy 0, phy_cam_id 0, group_id -1
+01-01 19:55:35.700   423   580 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:55:35.700   423   580 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:55:35.700   423   580 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:55:35.700   423   580 I Camera2ClientBase: Closed Camera 1. Client was: com.android.camera2 (PID 3995, UID 10140)
+01-01 19:55:38.320   423   578 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:55:38.320   423   578 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:55:38.320   423   578 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:55:38.320   423   578 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:55:38.747 10208 14345 W app.mhycam: Long monitor contention with owner pool-2-thread-1 (10279) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1436) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 407ms
+01-01 19:55:43.369  1576  9894 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/MhyCam/.pending-1799438143-MhyCam_20270101_195538_195543.jpg. Uid: 10174
+01-01 19:55:43.374  1576  9894 D MediaProvider: Moving /storage/emulated/0/Pictures/MhyCam/.pending-1799438143-MhyCam_20270101_195538_195543.jpg to /storage/emulated/0/Pictures/MhyCam/MhyCam_20270101_195538_195543.jpg
+01-01 19:55:43.458   423   423 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 10208, UID 10174)
+01-01 19:55:43.458   423   423 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:55:43.547   292   314 I GCH_HalUtils: ==== [0]stream_id 0, type 0, format 34, res 1024x768, usage 256, is_phy 0, phy_cam_id 0, group_id -1
+01-01 19:55:43.547   292   314 I GCH_HalUtils: ==== [1]stream_id 1, type 0, format 35, res 1856x1392, usage 3, is_phy 0, phy_cam_id 0, group_id -1

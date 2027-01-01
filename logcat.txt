@@ -1,0 +1,517 @@
+01-01 19:51:26.988   489  2228 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.mhycam/.MainActivity} from uid 2000
+01-01 19:51:27.019   489   522 I ActivityManager: Start proc 6071:app.mhycam/u0a174 for next-top-activity {app.mhycam/app.mhycam.MainActivity}
+01-01 19:51:27.026  6071  6071 I app.mhycam: Late-enabling -Xcheck:jni
+01-01 19:51:27.040   489  1566 D CoreBackPreview: Window{86d7558 u0 Splash Screen app.mhycam}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3082796, mPriority=0}
+01-01 19:51:27.427  6071  6071 I app.mhycam: Using CollectorTypeCC GC.
+01-01 19:51:27.431  6071  6071 W app.mhycam: Unexpected CPU variant for x86: x86_64.
+01-01 19:51:27.431  6071  6071 W app.mhycam: Known variants: atom, sandybridge, silvermont, kabylake, default
+01-01 19:51:27.629  6071  6071 W ziparchive: Unable to open '/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.dm': No such file or directory
+01-01 19:51:27.629  6071  6071 W ziparchive: Unable to open '/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.dm': No such file or directory
+01-01 19:51:27.631  6071  6071 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/lib/x86_64:/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.mhycam
+01-01 19:51:27.651  6071  6071 V GraphicsEnvironment: ANGLE Developer option for 'app.mhycam' set to: 'default'
+01-01 19:51:27.651  6071  6071 V GraphicsEnvironment: ANGLE GameManagerService for app.mhycam: false
+01-01 19:51:27.836  6071  6071 W app.mhycam: Entry not found
+01-01 19:51:27.950  6071  6071 W app.mhycam: Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+01-01 19:51:27.953  6071  6071 W app.mhycam: Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+01-01 19:51:27.954  6071  6071 W app.mhycam: Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+01-01 19:51:27.954  6071  6071 W app.mhycam: Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+01-01 19:51:27.954  6071  6071 W app.mhycam: Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+01-01 19:51:27.979  6071  6101 I cr_VariationsUtils: Failed reading seed file "/data/user/0/app.mhycam/app_webview/variations_seed_new"
+01-01 19:51:27.980  6071  6101 I cr_VariationsUtils: Failed reading seed file "/data/user/0/app.mhycam/app_webview/variations_seed"
+01-01 19:51:28.011   489   522 I ActivityManager: Start proc 6107:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {app.mhycam/org.chromium.content.app.SandboxedProcessService0:0}
+01-01 19:51:28.082  6071  6120 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/app.mhycam/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+01-01 19:51:28.083  6071  6120 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/app.mhycam/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+01-01 19:51:28.169  6071  6130 W app.mhycam: Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (unsupported, reflection, allowed)
+01-01 19:51:28.222   489  1983 D CoreBackPreview: Window{5ae4167 u0 app.mhycam/app.mhycam.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@95c2480, mPriority=0}
+01-01 19:51:28.809   489   510 W ziparchive: Unable to open '/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.dm': No such file or directory
+01-01 19:51:28.810   489   510 I ActivityTaskManager: Displayed app.mhycam/.MainActivity: +1s817ms
+01-01 19:51:28.863   489  2696 D CoreBackPreview: Window{86d7558 u0 Splash Screen app.mhycam EXITING}: Setting back callback null
+01-01 19:51:28.930   489  1983 W InputManager-JNI: Input channel object '86d7558 Splash Screen app.mhycam (client)' was disposed without first being removed with the input manager!
+01-01 19:51:28.962   489   544 I AppsFilter: interaction: PackageSetting{dea4bd4 app.mhycam/10174} -> PackageSetting{9d5117d com.google.android.gm/10144} BLOCKED
+01-01 19:51:29.028  1497  1497 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.mhycam fieldId=-1 fieldName=null extras=null}, false)
+01-01 19:51:35.203  6225  6225 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:51:35.208  6225  6225 I AndroidRuntime: Using default boot image
+01-01 19:51:35.208  6225  6225 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:51:35.352  6225  6225 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:51:35.733  6255  6255 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:51:35.787  6272  6272 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:51:35.837  6289  6289 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:51:35.931  6306  6306 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:51:36.016  6324  6324 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:51:36.464  6225  6225 D AndroidRuntime: Shutting down VM
+01-01 19:51:37.729  6368  6368 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:51:37.732  6368  6368 I AndroidRuntime: Using default boot image
+01-01 19:51:37.732  6368  6368 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:51:37.844  6368  6368 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:51:38.865  6368  6368 D AndroidRuntime: Shutting down VM
+01-01 19:51:39.726  4643  4643 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.CAMERA uid=10174 selectedPrecision=0 package=app.mhycam presentedButtons=44 clickedButton=4 sessionId=-7642628346256881026 targetSdk=34
+01-01 19:51:39.730  4643  4643 V GrantPermissionsViewModel: Permission grant result requestId=-7642628346256881026 callingUid=10174 callingPackage=app.mhycam permission=android.permission.CAMERA isImplicit=false result=4
+01-01 19:51:39.894   423  4044 I CameraService: CameraService::connect call (PID 6071 "app.mhycam", camera ID 1) and Camera API version 2
+01-01 19:51:39.909  1497  1497 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.mhycam fieldId=-1 fieldName=null extras=null}, false)
+01-01 19:51:40.205   423  4044 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 6071, UID 10174)
+01-01 19:51:40.206   423  4044 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:51:40.216   423  4044 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:51:40.268   423  4044 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:51:40.547   489  1034 V CameraService_proxy: The activity is N or above and claims to support resizeable-activity. Crop-rotate-scale is disabled.
+01-01 19:51:46.006  6071  6079 I app.mhycam: Compiler allocated 4355KB to compile void android.view.ViewRootImpl.performTraversals()
+01-01 19:51:47.169  6432  6432 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:51:47.177  6432  6432 I AndroidRuntime: Using default boot image
+01-01 19:51:47.178  6432  6432 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:51:47.444  6432  6432 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:51:49.047  6432  6432 D AndroidRuntime: Shutting down VM
+01-01 19:51:57.738  6071  6080 I app.mhycam: NativeAlloc concurrent copying GC freed 26889(3904KB) AllocSpace objects, 62(1248KB) LOS objects, 49% free, 2617KB/5234KB, paused 100us,9us total 376.729ms
+01-01 19:52:00.010   489   544 I AppsFilter: interaction: PackageSetting{dea4bd4 app.mhycam/10174} -> PackageSetting{9588dd4 com.google.android.googlequicksearchbox/10120} BLOCKED
+01-01 19:52:01.223  6071  6080 I app.mhycam: NativeAlloc concurrent copying GC freed 3271(698KB) AllocSpace objects, 11(176KB) LOS objects, 49% free, 2559KB/5119KB, paused 2.557ms,12us total 207.247ms
+01-01 19:52:12.304  7338  7338 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:12.807  7391  7391 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:13.046  7409  7409 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:13.226  7444  7444 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:13.390  7481  7481 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:13.514  7503  7503 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:13.689  7526  7526 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:13.923  7545  7545 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:17.944   489   544 I AppsFilter: interaction: PackageSetting{dea4bd4 app.mhycam/10174} -> PackageSetting{16d8222 com.google.android.apps.messaging/10112} BLOCKED
+01-01 19:52:20.505  6071  6080 I app.mhycam: NativeAlloc concurrent copying GC freed 5091(1516KB) AllocSpace objects, 28(448KB) LOS objects, 49% free, 2501KB/5002KB, paused 12us,9us total 172.029ms
+01-01 19:52:22.080  1576  6478 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/MhyCam/.pending-1799437942-MhyCam_20270101_195221_195222.jpg. Uid: 10174
+01-01 19:52:22.085  1576  6478 D MediaProvider: Moving /storage/emulated/0/Pictures/MhyCam/.pending-1799437942-MhyCam_20270101_195221_195222.jpg to /storage/emulated/0/Pictures/MhyCam/MhyCam_20270101_195221_195222.jpg
+01-01 19:52:28.053  6071  6080 I app.mhycam: Background young concurrent copying GC freed 7602(1559KB) AllocSpace objects, 33(796KB) LOS objects, 47% free, 2641KB/5002KB, paused 14us,7us total 122.209ms
+01-01 19:52:30.095  6071  6080 I app.mhycam: NativeAlloc concurrent copying GC freed 3837(447KB) AllocSpace objects, 5(80KB) LOS objects, 49% free, 2658KB/5316KB, paused 17us,10us total 146.868ms
+01-01 19:52:41.807  9465  9465 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:42.192  9507  9507 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:42.521  9569  9569 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:42.665  9652  9652 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:42.843  9677  9677 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:43.015  9699  9699 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:43.204  9718  9718 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:43.320  9825  9825 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:52:46.279  1576  9894 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/MhyCam/.pending-1799437966-MhyCam_20270101_195245_195246.jpg. Uid: 10174
+01-01 19:52:46.290  1576  9894 D MediaProvider: Moving /storage/emulated/0/Pictures/MhyCam/.pending-1799437966-MhyCam_20270101_195245_195246.jpg to /storage/emulated/0/Pictures/MhyCam/MhyCam_20270101_195245_195246.jpg
+01-01 19:52:50.244  9999  9999 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:52:50.249  9999  9999 I AndroidRuntime: Using default boot image
+01-01 19:52:50.249  9999  9999 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:52:50.434  9999  9999 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+01-01 19:52:50.449  9999  9999 D AndroidRuntime: Shutting down VM
+01-01 19:52:54.836   423  2639 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:52:54.836   423  2639 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:52:54.837   423  2639 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:52:54.837   423  2639 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:52:55.219   423  2639 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:52:55.266   423  2639 I CameraService: disconnect: Disconnected client for camera 1 for PID 6071
+01-01 19:52:55.266  6071  6209 W app.mhycam: Long monitor contention with owner pool-2-thread-1 (6171) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1436) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 412ms
+01-01 19:52:55.268   423  2639 I CameraService: CameraService::connect call (PID 6071 "app.mhycam", camera ID 1) and Camera API version 2
+01-01 19:52:55.268   423  2639 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 6071, UID 10174)
+01-01 19:52:55.269   423  2639 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:52:55.269   423  2639 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:52:55.278   423  2639 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:52:55.369   489   921 V CameraService_proxy: The activity is N or above and claims to support resizeable-activity. Crop-rotate-scale is disabled.
+01-01 19:52:56.187   423  2639 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:52:56.187   423  2639 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:52:56.187   423  2639 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:52:56.187   423  2639 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:52:56.256   423  2639 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:52:56.258   423  2639 I CameraService: disconnect: Disconnected client for camera 1 for PID 6071
+01-01 19:52:56.275   423  4164 I CameraService: CameraService::connect call (PID 6071 "app.mhycam", camera ID 1) and Camera API version 2
+01-01 19:52:56.276   423  4164 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 6071, UID 10174)
+01-01 19:52:56.276   423  4164 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:52:56.277   423  4164 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:52:56.283   423  4164 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:52:56.395   489   807 V CameraService_proxy: The activity is N or above and claims to support resizeable-activity. Crop-rotate-scale is disabled.
+01-01 19:52:57.116   423  4164 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:52:57.116   423  4164 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:52:57.116   423  4164 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:52:57.116   423  4164 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:52:57.247   423  4164 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:52:57.250   423  4164 I CameraService: disconnect: Disconnected client for camera 1 for PID 6071
+01-01 19:52:57.259   423  4164 I CameraService: CameraService::connect call (PID 6071 "app.mhycam", camera ID 1) and Camera API version 2
+01-01 19:52:57.260   423  4164 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 6071, UID 10174)
+01-01 19:52:57.260   423  4164 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:52:57.260   423  4164 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:52:57.284   423  4164 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:52:57.416   489   921 V CameraService_proxy: The activity is N or above and claims to support resizeable-activity. Crop-rotate-scale is disabled.
+01-01 19:52:58.159   423   580 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:52:58.159   423   580 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:52:58.159   423   580 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:52:58.159   423   580 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:52:58.292   423   580 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:52:58.307   423   580 I CameraService: disconnect: Disconnected client for camera 1 for PID 6071
+01-01 19:52:58.322   423  4164 I CameraService: CameraService::connect call (PID 6071 "app.mhycam", camera ID 1) and Camera API version 2
+01-01 19:52:58.322   423  4164 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 6071, UID 10174)
+01-01 19:52:58.322   423  4164 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:52:58.323   423  4164 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:52:58.327   423  4164 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:52:58.399   489   921 V CameraService_proxy: The activity is N or above and claims to support resizeable-activity. Crop-rotate-scale is disabled.
+01-01 19:52:58.965  6071  6080 I app.mhycam: Background concurrent copying GC freed 19254(1110KB) AllocSpace objects, 31(1092KB) LOS objects, 49% free, 2639KB/5278KB, paused 37us,12us total 108.448ms
+01-01 19:52:58.966   423  4164 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:52:58.966   423  4164 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:52:58.966   423  4164 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:52:58.966   423  4164 I Camera2ClientBase: Closed Camera 1. Client was: app.mhycam (PID 6071, UID 10174)
+01-01 19:52:58.967   423  4164 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:52:58.967   423  4164 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:52:58.967   423  4164 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:52:58.967   423  4164 I Camera2ClientBase: Closed Camera 1. Client was: app.mhycam (PID 6071, UID 10174)
+01-01 19:52:58.967   423  4164 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:52:58.967   423  4164 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:52:58.967   423  4164 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:52:58.968   423  4164 I Camera2ClientBase: Closed Camera 1. Client was: app.mhycam (PID 6071, UID 10174)
+01-01 19:52:58.968   423  4164 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:52:58.968   423  4164 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:52:58.968   423  4164 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:52:58.968   423  4164 I Camera2ClientBase: Closed Camera 1. Client was: app.mhycam (PID 6071, UID 10174)
+01-01 19:52:59.051   423  4164 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:52:59.051   423  4164 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:52:59.051   423  4164 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:52:59.051   423  4164 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:52:59.192   423  4164 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:52:59.222   423  4164 I CameraService: disconnect: Disconnected client for camera 1 for PID 6071
+01-01 19:52:59.237   423  4164 I CameraService: CameraService::connect call (PID 6071 "app.mhycam", camera ID 1) and Camera API version 2
+01-01 19:52:59.237   423  4164 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 6071, UID 10174)
+01-01 19:52:59.237   423  4164 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:52:59.237   423  4164 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:52:59.244   423  4164 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:52:59.297   489   807 V CameraService_proxy: The activity is N or above and claims to support resizeable-activity. Crop-rotate-scale is disabled.
+01-01 19:53:07.898   489  2966 I ActivityManager: Force stopping app.mhycam appid=10174 user=0: from pid 10185
+01-01 19:53:07.899   489  2966 I ActivityManager: Killing 6071:app.mhycam/u0a174 (adj 0): stop app.mhycam due to from pid 10185
+01-01 19:53:07.907   489  2966 W ActivityTaskManager: Force removing ActivityRecord{2daca7d u0 app.mhycam/.MainActivity} t9 f}}: app died, no saved state
+01-01 19:53:07.937   423  4304 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:53:07.937   423  4304 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:53:07.937   423  4304 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:53:07.937   423  4304 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:53:07.937   423  4588 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:53:07.937   423  4588 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:53:07.937   423  4588 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:53:07.937   423  4588 I Camera2ClientBase: Closed Camera 1. Client was: app.mhycam (PID 6071, UID 10174)
+01-01 19:53:07.947   489  2966 W WindowManager: Exception thrown during dispatchAppVisibility Window{5ae4167 u0 app.mhycam/app.mhycam.MainActivity}
+01-01 19:53:07.951   489  2966 W InputManager-JNI: Input channel object '5ae4167 app.mhycam/app.mhycam.MainActivity (client)' was disposed without first being removed with the input manager!
+01-01 19:53:07.972   423  3783 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:53:08.008   489   921 V ActivityManager: Got obituary of 6071:app.mhycam
+01-01 19:53:08.028   981   981 D CarrierSvcBindHelper: onHandleForceStop: [app.mhycam]
+01-01 19:53:08.207   489  2573 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.mhycam/.MainActivity} from uid 2000
+01-01 19:53:08.242 10208 10208 I app.mhycam: Late-enabling -Xcheck:jni
+01-01 19:53:08.261   489   522 I ActivityManager: Start proc 10208:app.mhycam/u0a174 for next-top-activity {app.mhycam/app.mhycam.MainActivity}
+01-01 19:53:08.280   489  2966 D CoreBackPreview: Window{31f742d u0 Splash Screen app.mhycam}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f8b57b0, mPriority=0}
+01-01 19:53:08.346 10208 10208 I app.mhycam: Using CollectorTypeCC GC.
+01-01 19:53:08.347 10208 10208 W app.mhycam: Unexpected CPU variant for x86: x86_64.
+01-01 19:53:08.347 10208 10208 W app.mhycam: Known variants: atom, sandybridge, silvermont, kabylake, default
+01-01 19:53:08.465   423  4304 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:53:08.511   423  4304 I CameraService: disconnect: Disconnected client for camera 1 for PID 0
+01-01 19:53:08.558   423  4304 E CameraService: binderDied: Java client's binder died, removing it from the list of active clients
+01-01 19:53:08.559   423  3783 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:53:08.565   423  3783 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:53:08.566   423  3783 E CameraServiceProxyWrapper: logClose: SessionStatsMap should contain camera 1 before it's closed
+01-01 19:53:08.566   423  3783 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:53:08.607   423  3783 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:53:08.607   423  3783 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:53:08.607   423  3783 I Camera2ClientBase: Closed Camera 1. Client was: app.mhycam (PID 6071, UID 10174)
+01-01 19:53:08.787 10208 10208 W ziparchive: Unable to open '/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.dm': No such file or directory
+01-01 19:53:08.787 10208 10208 W ziparchive: Unable to open '/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.dm': No such file or directory
+01-01 19:53:08.790 10208 10208 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/lib/x86_64:/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.mhycam
+01-01 19:53:08.839 10208 10208 V GraphicsEnvironment: ANGLE Developer option for 'app.mhycam' set to: 'default'
+01-01 19:53:08.844 10208 10208 V GraphicsEnvironment: ANGLE GameManagerService for app.mhycam: false
+01-01 19:53:08.982 10208 10208 W app.mhycam: Entry not found
+01-01 19:53:09.020 10208 10208 W app.mhycam: Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+01-01 19:53:09.020 10208 10208 W app.mhycam: Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+01-01 19:53:09.020 10208 10208 W app.mhycam: Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+01-01 19:53:09.021 10208 10208 W app.mhycam: Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+01-01 19:53:09.021 10208 10208 W app.mhycam: Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+01-01 19:53:09.164   489   522 I ActivityManager: Start proc 10262:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {app.mhycam/org.chromium.content.app.SandboxedProcessService0:0}
+01-01 19:53:09.202 10208 10247 W app.mhycam: Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (unsupported, reflection, allowed)
+01-01 19:53:09.279   489  2217 D CoreBackPreview: Window{2dae92a u0 app.mhycam/app.mhycam.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7cfcb8, mPriority=0}
+01-01 19:53:09.578   423  4304 I CameraService: CameraService::connect call (PID 10208 "app.mhycam", camera ID 1) and Camera API version 2
+01-01 19:53:09.578   423  4304 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 10208, UID 10174)
+01-01 19:53:09.579   423  4304 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:53:09.580   423  4304 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:53:09.603   423  4304 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:53:09.668   489  2217 V CameraService_proxy: The activity is N or above and claims to support resizeable-activity. Crop-rotate-scale is disabled.
+01-01 19:53:09.703   489   510 W ziparchive: Unable to open '/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.dm': No such file or directory
+01-01 19:53:09.708   489   510 I ActivityTaskManager: Displayed app.mhycam/.MainActivity: +1s474ms
+01-01 19:53:09.756   489  2217 D CoreBackPreview: Window{31f742d u0 Splash Screen app.mhycam}: Setting back callback null
+01-01 19:53:09.757   489  2041 W InputManager-JNI: Input channel object '31f742d Splash Screen app.mhycam (client)' was disposed without first being removed with the input manager!
+01-01 19:53:09.821  1497  1497 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.mhycam fieldId=-1 fieldName=null extras=null}, false)
+01-01 19:53:19.140 10208 10214 I app.mhycam: Compiler allocated 4355KB to compile void android.view.ViewRootImpl.performTraversals()
+01-01 19:53:23.305   423  1539 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:53:23.306   423  1539 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:53:23.307   423  1539 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:53:23.307   423  1539 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:53:23.726   423  1539 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:53:23.734   423  1539 I CameraService: disconnect: Disconnected client for camera 1 for PID 10208
+01-01 19:53:23.736   423  1539 I CameraService: CameraService::connect call (PID 10208 "app.mhycam", camera ID 1) and Camera API version 2
+01-01 19:53:23.736   423  1539 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 10208, UID 10174)
+01-01 19:53:23.736   423  1539 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:53:23.737   423  1539 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:53:23.745   423  1539 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:53:23.826   489  2573 V CameraService_proxy: The activity is N or above and claims to support resizeable-activity. Crop-rotate-scale is disabled.
+01-01 19:53:24.624 10208 10215 I app.mhycam: NativeAlloc concurrent copying GC freed 29701(3465KB) AllocSpace objects, 73(1536KB) LOS objects, 49% free, 2513KB/5026KB, paused 5.769ms,8us total 37.815ms
+01-01 19:53:24.625   423  4164 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:53:24.625   423  4164 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:53:24.625   423  4164 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:53:24.625   423  4164 I Camera2ClientBase: Closed Camera 1. Client was: app.mhycam (PID 10208, UID 10174)
+01-01 19:53:32.562   423  4164 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:53:32.562   423  4164 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:53:32.563   423  4164 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:53:32.563   423  4164 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:53:32.701   423  4164 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:53:32.725   423  4164 I CameraService: disconnect: Disconnected client for camera 1 for PID 10208
+01-01 19:53:32.726 10208 10230 W app.mhycam: Long monitor contention with owner pool-2-thread-1 (10279) at void android.hardware.camera2.impl.CameraDeviceImpl.flush()(CameraDeviceImpl.java:1398) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$4.run() for 712ms
+01-01 19:53:32.726 10208 10221 W app.mhycam: Long monitor contention with owner pool-2-thread-1 (10279) at void android.hardware.camera2.impl.CameraDeviceImpl.flush()(CameraDeviceImpl.java:1398) waiters=1 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onResultReceived(android.hardware.camera2.impl.CameraMetadataNative, android.hardware.camera2.impl.CaptureResultExtras, android.hardware.camera2.impl.PhysicalCaptureResultInfo[]) for 441ms
+01-01 19:53:33.041   423  4164 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:53:33.041   423  4164 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:53:33.041   423  4164 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:53:33.041   423  4164 I Camera2ClientBase: Closed Camera 1. Client was: app.mhycam (PID 10208, UID 10174)
+01-01 19:53:46.602  1576  6358 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/MhyCam/.pending-1799438026-MhyCam_20270101_195324_195346.jpg. Uid: 10174
+01-01 19:53:46.613  1576  6358 D MediaProvider: Moving /storage/emulated/0/Pictures/MhyCam/.pending-1799438026-MhyCam_20270101_195324_195346.jpg to /storage/emulated/0/Pictures/MhyCam/MhyCam_20270101_195324_195346.jpg
+01-01 19:53:46.674   423   579 I CameraService: CameraService::connect call (PID 10208 "app.mhycam", camera ID 1) and Camera API version 2
+01-01 19:53:46.677   423   579 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 10208, UID 10174)
+01-01 19:53:46.678   423   579 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:53:46.678   423   579 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:53:46.685   423   579 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:53:46.757   489  2217 V CameraService_proxy: The activity is N or above and claims to support resizeable-activity. Crop-rotate-scale is disabled.
+01-01 19:53:50.276 10208 10215 I app.mhycam: Background concurrent copying GC freed 13593(1567KB) AllocSpace objects, 35(904KB) LOS objects, 49% free, 2592KB/5184KB, paused 32us,11us total 146.259ms
+01-01 19:53:52.994   423  3765 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:53:52.995   423  3765 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:53:52.995   423  3765 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:53:52.995   423  3765 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:53:53.471   423  3765 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:53:53.480   423  3765 I CameraService: disconnect: Disconnected client for camera 1 for PID 10208
+01-01 19:53:53.487 10208 10220 W app.mhycam: Long monitor contention with owner pool-2-thread-1 (10279) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1436) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 386ms
+01-01 19:54:02.042   423  3765 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:54:02.042   423  3765 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:54:02.042   423  3765 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:54:02.042   423  3765 I Camera2ClientBase: Closed Camera 1. Client was: app.mhycam (PID 10208, UID 10174)
+01-01 19:54:06.472  1576  6358 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/MhyCam/.pending-1799438046-MhyCam_20270101_010101_195406.jpg. Uid: 10174
+01-01 19:54:06.476  1576  6358 D MediaProvider: Moving /storage/emulated/0/Pictures/MhyCam/.pending-1799438046-MhyCam_20270101_010101_195406.jpg to /storage/emulated/0/Pictures/MhyCam/MhyCam_20270101_010101_195406.jpg
+01-01 19:54:06.560   423  1539 I CameraService: CameraService::connect call (PID 10208 "app.mhycam", camera ID 1) and Camera API version 2
+01-01 19:54:06.561   423  1539 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 10208, UID 10174)
+01-01 19:54:06.561   423  1539 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:54:06.564   423  1539 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:54:06.578   423  1539 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:54:06.653   489  1983 V CameraService_proxy: The activity is N or above and claims to support resizeable-activity. Crop-rotate-scale is disabled.
+01-01 19:54:07.605 10208 10215 I app.mhycam: Background young concurrent copying GC freed 10383(1568KB) AllocSpace objects, 37(824KB) LOS objects, 47% free, 2630KB/5006KB, paused 29us,12us total 130.580ms
+01-01 19:54:20.445  1576  6358 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/MhyCam/.pending-1799438060-MhyCam_20270101_010101_195420.jpg. Uid: 10174
+01-01 19:54:20.449  1576  6358 D MediaProvider: Moving /storage/emulated/0/Pictures/MhyCam/.pending-1799438060-MhyCam_20270101_010101_195420.jpg to /storage/emulated/0/Pictures/MhyCam/MhyCam_20270101_010101_195420.jpg
+01-01 19:54:23.173  1576  6358 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/MhyCam/.pending-1799438063-MhyCam_20270101_010101.tif. Uid: 10174
+01-01 19:54:23.263  1576  6358 D MediaProvider: Moving /storage/emulated/0/Pictures/MhyCam/.pending-1799438063-MhyCam_20270101_010101.tif to /storage/emulated/0/Pictures/MhyCam/MhyCam_20270101_010101.tif
+01-01 19:54:23.318  1576  6358 W ModernMediaScanner: Trouble scanning /storage/emulated/0/Pictures/MhyCam/MhyCam_20270101_010101.tif: java.lang.NullPointerException: Attempt to invoke virtual method 'boolean java.lang.String.equalsIgnoreCase(java.lang.String)' on a null object reference
+01-01 19:54:28.171 10208 10230 W app.mhycam: Long monitor contention with owner main (10208) at void android.hardware.camera2.impl.CameraDeviceImpl.flush()(CameraDeviceImpl.java:1398) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$4.run() for 259ms
+01-01 19:54:28.175 10208 10219 W app.mhycam: Long monitor contention with owner main (10208) at void android.hardware.camera2.impl.CameraDeviceImpl.flush()(CameraDeviceImpl.java:1398) waiters=1 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 252ms
+01-01 19:54:28.214   423  3765 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:54:28.214   423  3765 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:54:28.214   423  3765 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:54:28.214   423  3765 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:54:28.402   423  4304 I CameraService: CameraService::connect call (PID 3995 "com.android.camera2", camera ID 1) and Camera API version 1
+01-01 19:54:28.402   423  4304 W CameraService: CameraService connect called with a different API level, evicting prior client...
+01-01 19:54:28.402   423  4304 E CameraService: CameraService::connect evicting conflicting client for camera ID 1
+01-01 19:54:28.402   423  4304 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:54:28.482   423  3765 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:54:28.548   423  3765 I CameraService: disconnect: Disconnected client for camera 1 for PID 10208
+01-01 19:54:28.548   423  4304 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:54:28.548   423  4304 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:54:28.548   423  4304 E CameraServiceProxyWrapper: logClose: SessionStatsMap should contain camera 1 before it's closed
+01-01 19:54:28.560   423  4304 I Camera2ClientBase: Camera 1: Opened. Client: com.android.camera2 (PID 3995, UID 10140)
+01-01 19:54:28.560   423  4304 I CameraService: makeClient: Camera1 API (legacy), override to portrait 0, forceSlowJpegMode 0
+01-01 19:54:28.563   423  4304 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:54:28.598   423  4304 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:54:28.738   489   753 V CameraService_proxy: Non-fixed orientation activity. Crop-rotate-scale is disabled.
+01-01 19:54:28.773   423  3765 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:54:28.821   423  3765 I CameraService: disconnect: Disconnected client for camera 1 for PID 3995
+01-01 19:54:28.822   423  3765 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:54:28.822   423  3765 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:54:28.822   423  3765 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:54:28.822   423  3765 I Camera2ClientBase: Closed Camera 1. Client was: com.android.camera2 (PID 3995, UID 10140)
+01-01 19:54:33.376  1576  1613 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/MhyCam/MhyCam_20270101_010101.tif. Uid: 10141
+01-01 19:54:33.425  1576  6358 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/MhyCam/MhyCam_20270101_010101.tif. Uid: 10141
+01-01 19:54:34.716   423   579 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:54:34.716   423   579 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:54:34.716   423   579 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:54:34.716   423   579 I Camera2ClientBase: Closed Camera 1. Client was: app.mhycam (PID 10208, UID 10174)
+01-01 19:54:35.793 14424 14424 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:54:35.797 14424 14424 I AndroidRuntime: Using default boot image
+01-01 19:54:35.797 14424 14424 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:54:35.902 14424 14424 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:54:36.921 14424 14424 D AndroidRuntime: Shutting down VM
+01-01 19:54:37.826 14450 14450 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:54:37.829 14450 14450 I AndroidRuntime: Using default boot image
+01-01 19:54:37.829 14450 14450 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:54:37.910 14450 14450 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:54:38.941 14450 14450 D AndroidRuntime: Shutting down VM
+01-01 19:54:39.858   423  4588 I CameraService: CameraService::connect call (PID 3995 "com.android.camera2", camera ID 1) and Camera API version 2
+01-01 19:54:39.860   423  4588 I Camera2ClientBase: Camera 1: Opened. Client: com.android.camera2 (PID 3995, UID 10140)
+01-01 19:54:39.860   423  4588 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:54:39.863   423  4588 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:54:39.902   423  4588 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:54:40.059   489   921 V CameraService_proxy: Non-fixed orientation activity. Crop-rotate-scale is disabled.
+01-01 19:54:42.022 14509 14509 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:54:42.027 14509 14509 I AndroidRuntime: Using default boot image
+01-01 19:54:42.027 14509 14509 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:54:42.357 14509 14509 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:54:43.723 14509 14509 D AndroidRuntime: Shutting down VM
+01-01 19:54:46.995 14532 14532 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:54:46.999 14532 14532 I AndroidRuntime: Using default boot image
+01-01 19:54:46.999 14532 14532 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:54:47.269 14532 14532 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:54:48.359 14532 14532 D AndroidRuntime: Shutting down VM
+01-01 19:54:52.458 14557 14557 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:54:52.497 14557 14557 I AndroidRuntime: Using default boot image
+01-01 19:54:52.497 14557 14557 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:54:52.759 14557 14557 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:54:54.228 14557 14557 D AndroidRuntime: Shutting down VM
+01-01 19:54:55.280   489  1033 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.mhycam/.MainActivity} from uid 2000
+01-01 19:54:55.435   423  3138 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:54:55.435   423  3138 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:54:55.435   423  3138 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:54:55.436   423  3138 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:54:55.568   423  3138 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:54:55.574   423  3138 I CameraService: disconnect: Disconnected client for camera 1 for PID 3995
+01-01 19:54:55.862   489   510 W ziparchive: Unable to open '/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.dm': No such file or directory
+01-01 19:54:55.886   423  1539 I CameraService: CameraService::connect call (PID 10208 "app.mhycam", camera ID 1) and Camera API version 2
+01-01 19:54:55.925   423  1539 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 10208, UID 10174)
+01-01 19:54:55.925   423  1539 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:54:55.975   423  1539 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:54:56.045   423  1539 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:54:56.152  1497  1497 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.mhycam fieldId=-1 fieldName=null extras=null}, false)
+01-01 19:54:56.177   489   811 V CameraService_proxy: The activity is N or above and claims to support resizeable-activity. Crop-rotate-scale is disabled.
+01-01 19:55:00.667   423  4588 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:55:00.667   423  4588 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:55:00.667   423  4588 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:55:00.667   423  4588 I Camera2ClientBase: Closed Camera 1. Client was: com.android.camera2 (PID 3995, UID 10140)
+01-01 19:55:00.685   489  1060 I ActivityTaskManager: Launching r: ActivityRecord{f19ca4c u0 com.android.camera2/com.android.camera.CameraLauncher} from background: ActivityRecord{1329f1 u0 app.mhycam/.MainActivity} t10}. New task: false
+01-01 19:55:01.188   489   513 W ActivityTaskManager: Activity pause timeout for ActivityRecord{1329f1 u0 app.mhycam/.MainActivity} t10}
+01-01 19:55:01.328   423  3138 I CameraService: CameraService::connect call (PID 3995 "com.android.camera2", camera ID 1) and Camera API version 2
+01-01 19:55:01.373   423  1539 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:55:01.373   423  1539 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:55:01.373   423  1539 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:55:01.373   423  1539 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:55:01.381   423  3138 E CameraService: CameraService::connect evicting conflicting client for camera ID 1
+01-01 19:55:01.381   423  3138 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:55:01.648   423  1539 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:55:01.698   423  1539 I CameraService: disconnect: Disconnected client for camera 1 for PID 10208
+01-01 19:55:01.698   423  3138 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:55:01.698   423  3138 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:55:01.698   423  3138 E CameraServiceProxyWrapper: logClose: SessionStatsMap should contain camera 1 before it's closed
+01-01 19:55:01.698   423  3138 I Camera2ClientBase: Camera 1: Opened. Client: com.android.camera2 (PID 3995, UID 10140)
+01-01 19:55:01.698   423  3138 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:55:01.698 10208 10221 W app.mhycam: Long monitor contention with owner main (10208) at void android.hardware.camera2.impl.CameraDeviceImpl.flush()(CameraDeviceImpl.java:1398) waiters=1 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onResultReceived(android.hardware.camera2.impl.CameraMetadataNative, android.hardware.camera2.impl.CaptureResultExtras, android.hardware.camera2.impl.PhysicalCaptureResultInfo[]) for 673ms
+01-01 19:55:01.706 10208 10230 W app.mhycam: Long monitor contention with owner main (10208) at void android.hardware.camera2.impl.CameraDeviceImpl.flush()(CameraDeviceImpl.java:1398) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$4.run() for 763ms
+01-01 19:55:01.850   423  3138 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:55:01.926   423  3138 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:55:02.117   489   865 V CameraService_proxy: Non-fixed orientation activity. Crop-rotate-scale is disabled.
+01-01 19:55:06.255   423  3765 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:55:06.255   423  3765 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:55:06.255   423  3765 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:55:06.256   423  3765 I Camera2ClientBase: Closed Camera 1. Client was: app.mhycam (PID 10208, UID 10174)
+01-01 19:55:08.826 14655 14655 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:55:08.832 14655 14655 I AndroidRuntime: Using default boot image
+01-01 19:55:08.832 14655 14655 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:55:09.147 14655 14655 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:55:10.364 14655 14655 D AndroidRuntime: Shutting down VM
+01-01 19:55:15.819 14698 14698 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:55:15.859 14698 14698 I AndroidRuntime: Using default boot image
+01-01 19:55:15.859 14698 14698 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:55:16.210 14698 14698 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:55:17.517 14698 14698 D AndroidRuntime: Shutting down VM
+01-01 19:55:22.842 14732 14732 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:55:22.848 14732 14732 I AndroidRuntime: Using default boot image
+01-01 19:55:22.851 14732 14732 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:55:23.098 14732 14732 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:55:24.354 14732 14732 D AndroidRuntime: Shutting down VM
+01-01 19:55:30.396   489  1033 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.mhycam/.MainActivity} from uid 2000
+01-01 19:55:30.445   423  1539 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:55:30.445   423  1539 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:55:30.445   423  1539 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:55:30.445   423  1539 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:55:30.606   423  1539 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:55:30.613   423  1539 I CameraService: disconnect: Disconnected client for camera 1 for PID 3995
+01-01 19:55:30.668   423  1127 I CameraService: CameraService::connect call (PID 10208 "app.mhycam", camera ID 1) and Camera API version 2
+01-01 19:55:30.669   423  1127 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 10208, UID 10174)
+01-01 19:55:30.669   423  1127 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:55:30.748   423  1127 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:55:30.828   423  1127 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:55:30.938   489  1566 V CameraService_proxy: The activity is N or above and claims to support resizeable-activity. Crop-rotate-scale is disabled.
+01-01 19:55:31.118   489   510 W ziparchive: Unable to open '/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.dm': No such file or directory
+01-01 19:55:31.637  1497  1497 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.mhycam fieldId=-1 fieldName=null extras=null}, false)
+01-01 19:55:35.700   423   580 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:55:35.700   423   580 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:55:35.700   423   580 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:55:35.700   423   580 I Camera2ClientBase: Closed Camera 1. Client was: com.android.camera2 (PID 3995, UID 10140)
+01-01 19:55:38.320   423   578 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:55:38.320   423   578 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:55:38.320   423   578 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:55:38.320   423   578 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:55:38.712   423   578 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:55:38.732   423   578 I CameraService: disconnect: Disconnected client for camera 1 for PID 10208
+01-01 19:55:38.747 10208 14345 W app.mhycam: Long monitor contention with owner pool-2-thread-1 (10279) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1436) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 407ms
+01-01 19:55:43.369  1576  9894 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/MhyCam/.pending-1799438143-MhyCam_20270101_195538_195543.jpg. Uid: 10174
+01-01 19:55:43.374  1576  9894 D MediaProvider: Moving /storage/emulated/0/Pictures/MhyCam/.pending-1799438143-MhyCam_20270101_195538_195543.jpg to /storage/emulated/0/Pictures/MhyCam/MhyCam_20270101_195538_195543.jpg
+01-01 19:55:43.458   423   423 I CameraService: CameraService::connect call (PID 10208 "app.mhycam", camera ID 1) and Camera API version 2
+01-01 19:55:43.458   423   423 I Camera2ClientBase: Camera 1: Opened. Client: app.mhycam (PID 10208, UID 10174)
+01-01 19:55:43.458   423   423 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:55:43.459   423   423 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:55:43.462   423   423 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:55:43.516   489  2696 V CameraService_proxy: The activity is N or above and claims to support resizeable-activity. Crop-rotate-scale is disabled.
+01-01 19:55:45.490 15188 15188 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:55:45.501 15188 15188 I AndroidRuntime: Using default boot image
+01-01 19:55:45.501 15188 15188 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:55:45.628 15188 15188 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+01-01 19:55:45.643 15188 15188 D AndroidRuntime: Shutting down VM
+01-01 19:55:46.509   489  2696 W ziparchive: Unable to open '/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.dm': No such file or directory
+01-01 19:55:51.273   489  2696 W ziparchive: Unable to open '/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.dm': No such file or directory
+01-01 19:55:51.330   489  2696 W ziparchive: Unable to open '/data/app/~~F0OoasmT-lJNKiZE_MM4Kw==/app.mhycam-GrPfsTx1V_i1S-p2EXONFA==/base.dm': No such file or directory
+01-01 19:55:51.510 15225 15225 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:55:51.516 15225 15225 I AndroidRuntime: Using default boot image
+01-01 19:55:51.516 15225 15225 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:55:51.642 15225 15225 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:55:53.683 15225 15225 D AndroidRuntime: Shutting down VM
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: FATAL EXCEPTION: UiAutomation
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: PID: 15225
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: 	at android.accessibilityservice.IAccessibilityServiceConnection$Stub$Proxy.findAccessibilityNodeInfoByAccessibilityId(IAccessibilityServiceConnection.java:1072)
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: 	at android.view.accessibility.AccessibilityInteractionClient.findAccessibilityNodeInfoByAccessibilityId(AccessibilityInteractionClient.java:599)
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: 	at android.view.accessibility.AccessibilityNodeInfo.refresh(AccessibilityNodeInfo.java:1074)
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: 	at android.view.accessibility.AccessibilityCache$AccessibilityNodeRefresher.refreshNode(AccessibilityCache.java:888)
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: 	at android.view.accessibility.AccessibilityCache.onAccessibilityEvent(AccessibilityCache.java:294)
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: 	at android.view.accessibility.AccessibilityInteractionClient.onAccessibilityEvent(AccessibilityInteractionClient.java:1041)
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.executeMessage(AccessibilityService.java:2974)
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: 	at com.android.internal.os.HandlerCaller$MyHandler.handleMessage(HandlerCaller.java:44)
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:201)
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:288)
+01-01 19:55:53.683 15225 15239 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: Error reporting crash
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:421)
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:372)
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4690)
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4687)
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:43)
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:4678)
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:156)
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1073)
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1068)
+01-01 19:55:53.684 15225 15239 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
+01-01 19:55:57.535 10208 10215 I app.mhycam: Background young concurrent copying GC freed 18902(1933KB) AllocSpace objects, 28(448KB) LOS objects, 47% free, 2686KB/5077KB, paused 37us,8us total 104.482ms
+01-01 19:56:02.890   489  2228 I ActivityTaskManager: moveTaskToBack: Task{1856b7b #10 type=standard A=10174:app.mhycam}
+01-01 19:56:03.382 10208 10230 W app.mhycam: Long monitor contention with owner main (10208) at void android.hardware.camera2.impl.CameraDeviceImpl.flush()(CameraDeviceImpl.java:1398) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$4.run() for 264ms
+01-01 19:56:03.386   423  4044 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:56:03.386   423  4044 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:56:03.386   423  4044 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:56:03.386   423  4044 D Camera2ClientBase: Camera 1: start to cacheDump
+01-01 19:56:03.421   423  3765 I CameraService: CameraService::connect call (PID 3995 "com.android.camera2", camera ID 1) and Camera API version 2
+01-01 19:56:03.422   423  3765 E CameraService: CameraService::connect evicting conflicting client for camera ID 1
+01-01 19:56:03.422   423  3765 D Camera2ClientBase: Camera 1: start to disconnect
+01-01 19:56:03.578   423  4044 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+01-01 19:56:03.710   423  4044 I CameraService: disconnect: Disconnected client for camera 1 for PID 10208
+01-01 19:56:03.710   423  3765 D Camera2ClientBase: Camera 1: serializationLock acquired
+01-01 19:56:03.710   423  3765 D Camera2ClientBase: Camera 1: Shutting down
+01-01 19:56:03.710   423  3765 E CameraServiceProxyWrapper: logClose: SessionStatsMap should contain camera 1 before it's closed
+01-01 19:56:03.710   423  3765 I Camera2ClientBase: Camera 1: Opened. Client: com.android.camera2 (PID 3995, UID 10140)
+01-01 19:56:03.711   423  3765 I CameraService: makeClient: Camera2 API, override to portrait 0
+01-01 19:56:03.779 10208 10230 W app.mhycam: Long monitor contention with owner pool-2-thread-1 (10279) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1436) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$6.run() for 394ms
+01-01 19:56:03.784   423  3765 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:56:03.787 10208 11671 W app.mhycam: Long monitor contention with owner pool-2-thread-1 (10279) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1436) waiters=1 in void android.hardware.camera2.impl.CameraDeviceImpl.onDeviceError(int, android.hardware.camera2.impl.CaptureResultExtras) for 366ms
+01-01 19:56:03.794   423  3765 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+01-01 19:56:04.053   489   865 V CameraService_proxy: Non-fixed orientation activity. Crop-rotate-scale is disabled.
