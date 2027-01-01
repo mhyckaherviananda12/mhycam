@@ -8,6 +8,7 @@ import android.graphics.ImageFormat;
 import android.graphics.SurfaceTexture;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CaptureRequest;
+import android.hardware.camera2.TotalCaptureResult;
 import android.media.ExifInterface;
 import android.media.Image;
 import android.net.Uri;
@@ -82,7 +83,8 @@ final class Kerja {
 
     /* ---------- Mode Foto dan Mode Malam ---------- */
 
-    void jepret(boolean malam, boolean statis, int miring) {
+    /** terang adalah rata-rata gambar pratinjau 0 sampai 255, dipakai menaksir seberapa kurang cahayanya. */
+    void jepret(boolean malam, boolean statis, int miring, double terang) {
         if (sibuk) return;
         if (mengolah) { kabar.kirim("pesan", o("teks", "Foto sebelumnya masih diolah")); return; }
         sibuk = true;
@@ -98,10 +100,12 @@ final class Kerja {
                 int n = !malam ? 8 : gelap ? (statis ? 30 : 24) : 15;
                 if (malam && e != null && i != null && r != null && r.optDouble("rana", 0) >= 0.5 && k.id.equals(r.optString("id"))) {
                     // Rana lebih panjang dengan ISO lebih kecil menghasilkan foto malam yang jauh lebih bersih.
-                    double cahaya = (double) e * i, mau = Math.min(statis ? Math.min(1, r.optDouble("rana")) * 1e9 : gelap ? 2e8 : 1.25e8, cahaya / 100);
-                    // Kalau kamera sudah mentok dan tetap kurang cahaya, kelebihan rana dipakai untuk menerangkan, bukan hanya menurunkan ISO.
-                    double kurang = i >= r.optInt("iso", 3200) * 0.8 ? (statis ? 4 : 2) : 1;
-                    if (mau > e * 1.3) { ns = (long) mau; iso = (int) Math.max(50, Math.min(r.optInt("iso", 3200), kurang * cahaya / mau)); n = statis ? 15 : 16; }
+                    // Kalau kamera otomatis sudah mentok dan gambarnya tetap gelap, kekurangannya ditaksir dari terang pratinjau.
+                    int isoMaks = r.optInt("iso", 3200); boolean mentok = i >= isoMaks * 0.8 && e > 6e7;
+                    double kali = mentok && terang >= 0 ? Math.max(1, Math.min(200, 0.06 / Math.pow(Math.max(0.8, terang) / 255, 2.2))) : 1, perlu = (double) e * i * kali, mau;
+                    if (statis) mau = Math.max(2.5e8, Math.min(Math.min(4, r.optDouble("rana")) * 1e9, perlu / 800)); else mau = Math.min(kali > 2 ? 3.3e8 : gelap ? 2e8 : 1.25e8, perlu / 100);
+                    if (mau > e * 1.3) { ns = (long) mau; iso = (int) Math.max(50, Math.min(isoMaks, perlu / mau)); n = statis ? (int) Math.max(6, Math.min(15, Math.round(2.4e10 / mau))) : kali > 2 ? 14 : 16; }
+                    if (kali > 6 && !statis) kabar.kirim("saran", o("teks", "Tempatnya sangat gelap. Sandarkan HP lalu nyalakan HP di tripod, hasilnya jauh lebih terang"));
                 }
                 final int banyak = n; final long[] p = {0}; final int lebar = k.baca.getWidth(), tinggi = k.baca.getHeight();
                 p[0] = g = Mesin.malamBaru(lebar, tinggi);
@@ -139,7 +143,7 @@ final class Kerja {
                         if (cat == null) { galat("Foto gagal digabung"); return; }
                         Sesi s = Sesi.baru(c, malam ? "malam" : "foto"); File f = s.f("hasil.jpg");
                         if (!Sesi.tulis(h, f, 96)) { s.hapus(); galat("Penyimpanan HP penuh"); return; }
-                        s.taruh("jumlah", masuk[0]); s.taruh("catatan", cat); s.taruh("rana", ranaNs / 1e9); s.taruh("iso", isoPakai); tandai(f, ranaNs / 1e9, isoPakai);
+                        s.taruh("jumlah", masuk[0]); s.taruh("catatan", cat); s.taruh("rana", ranaNs / 1e9); s.taruh("iso", isoPakai); s.taruh("layar", Math.round(terang)); TotalCaptureResult af = k.akhirFoto; if (af != null && Kamera.rana(af) != null) s.taruh("tercatat", Kamera.rana(af) / 1e9 + " detik ISO " + Kamera.iso(af)); tandai(f, ranaNs / 1e9, isoPakai);
                         kecilkan(s); simpanGaleri(s, f, "jpg", "image/jpeg"); s.simpan(); Sesi.rapikan(c);
                         kabar.kirim("hasil", ringkas(s));
                     } catch (OutOfMemoryError | RuntimeException x) { Log.w(Kamera.LOG, "Foto gagal diolah", x); galat("Foto gagal diolah, memori HP tidak cukup"); }
@@ -309,6 +313,13 @@ final class Kerja {
         JSONObject j = o("sesi", s.id, "ada", s.f("hasil.jpg").exists(), "satu", s.f("terakhir.jpg").exists(), "tumpukan", s.f("tumpukan.bin").exists(), "mentah", s.daftarFoto().size(), "versi", s.f("layar.jpg").lastModified());
         try { java.util.Iterator<String> i = s.info.keys(); while (i.hasNext()) { String q = i.next(); if (!q.equals("foto")) j.put(q, s.info.get(q)); } } catch (JSONException e) { /* tidak mungkin */ }
         return j;
+    }
+
+    /** Laporan kamera ditambah catatan lima foto terakhir, supaya penyebab hasil yang kurang bagus bisa dilacak. */
+    String laporan() {
+        StringBuilder b = new StringBuilder(); JSONObject r = rana(); b.append(r == null ? "MhyCam " + BuildConfigLokal.VERSI + ", kamera belum diperiksa\n" : r.optString("laporan")); int n = 0;
+        for (Sesi s : Sesi.semua(c)) { if (++n > 5) break; JSONObject i = s.info; b.append("Foto ").append(s.id).append(' ').append(i.optString("jenis")).append(", ").append(i.optInt("jumlah")).append(" foto, rana ").append(i.optDouble("rana", 0)).append(" ISO ").append(i.optInt("iso")).append(", tercatat ").append(i.optString("tercatat", "kosong")).append(", terang layar ").append(i.optInt("layar", -1)).append(", ").append(i.optString("catatan")).append(i.has("dipakai") ? " dipakai " + i.optInt("dipakai") + " bintang " + i.optInt("bintang") + " lama " + i.optInt("lama") : "").append('\n'); }
+        return b.toString();
     }
 
     /* ---------- Uji rana ---------- */

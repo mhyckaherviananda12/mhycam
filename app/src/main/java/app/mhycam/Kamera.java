@@ -53,7 +53,7 @@ final class Kamera {
     Surface layar;
     String id = "";
     CameraCharacteristics c;
-    volatile TotalCaptureResult akhir;
+    volatile TotalCaptureResult akhir, akhirFoto;
     private CaptureRequest.Builder pratinjau;
     float perbesar = 1f;
     int putarJpeg;   // dititipkan ke JPEG supaya foto tegak
@@ -336,6 +336,7 @@ final class Kamera {
             b.addTarget(baca.getSurface());
             for (int i = 0; i < n; i++) q.add(b.build());
             ses.captureBurst(q, new CameraCaptureSession.CaptureCallback() {
+                @Override public void onCaptureCompleted(CameraCaptureSession s, CaptureRequest w, TotalCaptureResult h) { akhirFoto = h; }
                 @Override public void onCaptureFailed(CameraCaptureSession s, CaptureRequest w, CaptureFailure f) { l.countDown(); }
             }, hd);
             l.await(batasMs, TimeUnit.MILLISECONDS);

@@ -9,7 +9,7 @@
   var K = baca(A.keadaan(), { kamera: !window.Android }), mode = ingat('mode') || 'malam', menit = +(ingat('menit') || 10), tanah = ingat('tanah') !== '0', tripod = false;
   var kerja = null;      // null, 'jepret', 'bintang', 'tumpuk'
   var buka = null;       // sesi yang sedang dilihat
-  var aturan = [1, 1, 1, 1, 1], lanjut = false, rotiJam = 0, maju = 0;
+  var aturan = [1, 1, 1, 1, 1], lanjut = false, rotiJam = 0, maju = 0, saran = '';
 
   /* ---------- Tata letak ---------- */
   function tata() {
@@ -184,6 +184,7 @@
     siap: function () { K.kamera = true; $('#izin').hidden = true; },
     galat: function (o) { roti(o.teks); if (kerja === 'jepret') bekerja(null); $('#bSimpan').disabled = false; },
     pesan: function (o) { roti(o.teks); if (kerja === 'jepret' && !maju) bekerja(null); },
+    saran: function (o) { saran = o.teks; },
     jepret: function (o) { status(mode === 'malam' ? 'Tahan HP' : 'Memotret', o.jumlah + ' foto'); },
     foto: function (o) {
       jejak(o.ke / o.dari);
@@ -198,7 +199,7 @@
     mulaiTumpuk: function (o) { tutupLembar(); layar('kamera'); bekerja('tumpuk'); status('Menumpuk', 'Menyiapkan'); var t = $('#terakhir'); t.src = '/sesi/' + o.sesi + '/terakhir.jpg?v=t'; t.hidden = false; },
     kemajuan: function (o) { if (kerja !== 'tumpuk') return; jejak(o.persen / 100); status(o.persen + ' persen', o.teks); },
     gagalTumpuk: function (o) { bekerja(null); roti(o.teks); },
-    hasil: function (o) { var b = kerja === 'tumpuk'; bekerja(null); sampul(); A.getar(30); if (b) { lihat(o); if (o.sejajar === false) roti('Bintang tidak cukup terlihat, jadi fotonya ditumpuk tanpa mengikuti bintang'); } },
+    hasil: function (o) { var b = kerja === 'tumpuk'; if (saran) { roti(saran); saran = ''; } bekerja(null); sampul(); A.getar(30); if (b) { lihat(o); if (o.sejajar === false) roti('Bintang tidak cukup terlihat, jadi fotonya ditumpuk tanpa mengikuti bintang'); } },
     selesaiOlah: function () { if (kerja === 'jepret' || kerja === 'tumpuk') bekerja(null); $('#bSimpan').disabled = false; },
     coba: function (o) { if (buka && buka.sesi === o.sesi) $('#gambar').src = '/sesi/' + o.sesi + '/coba.jpg?v=' + o.no; },
     tersimpan: function (o) { roti('Tersimpan di galeri, folder MhyCam'); if (buka && buka.sesi === o.sesi) buka = o; },

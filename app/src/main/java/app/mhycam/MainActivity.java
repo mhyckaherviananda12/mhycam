@@ -205,7 +205,11 @@ public final class MainActivity extends Activity implements TextureView.SurfaceT
         @JavascriptInterface public void tampilkanKaca(boolean v) { runOnUiThread(() -> kaca.setAlpha(v ? 1f : 0f)); }
         @JavascriptInterface public void sentuh(float x, float y) { kerja.sentuh(x, y); }
         @JavascriptInterface public void perbesar(float z) { kerja.perbesar(z); }
-        @JavascriptInterface public void jepret(boolean malam, boolean statis) { kerja.jepret(malam, statis, derajat); }
+        @JavascriptInterface public void jepret(boolean malam, boolean statis) { runOnUiThread(() -> {
+            double t = -1; android.graphics.Bitmap b = kaca.isAvailable() ? kaca.getBitmap(24, 32) : null;
+            if (b != null) { t = 0; for (int y = 0; y < 32; y++) for (int x = 0; x < 24; x++) { int p = b.getPixel(x, y); t += 0.3 * (p >> 16 & 255) + 0.59 * (p >> 8 & 255) + 0.11 * (p & 255); } t /= 24 * 32; b.recycle(); }
+            kerja.jepret(malam, statis, derajat, t);
+        }); }
         @JavascriptInterface public void bintang(double menit, int tunda, int pemandangan) { kerja.bintang(menit, tunda, pemandangan, derajat); }
         @JavascriptInterface public void berhenti() { kerja.berhenti(); }
         @JavascriptInterface public void ujiRana() { kerja.ujiRana(); }
@@ -226,7 +230,7 @@ public final class MainActivity extends Activity implements TextureView.SurfaceT
             buka(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, Uri.parse(u)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Bagikan foto"));
         }
         @JavascriptInterface public void bukaGaleri(String id) { Sesi s = Sesi.buka(MainActivity.this, id); String u = s == null ? "" : s.info.optString("galeri"); if (!u.isEmpty()) buka(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(u), "image/jpeg").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); }
-        @JavascriptInterface public void bagikanLaporan() { JSONObject r = kerja.rana(); if (r != null) buka(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, r.optString("laporan")), "Bagikan laporan")); }
+        @JavascriptInterface public void bagikanLaporan() { buka(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, kerja.laporan()), "Bagikan laporan")); }
         @JavascriptInterface public void getar(int ms) { Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE); if (v != null) v.vibrate(VibrationEffect.createOneShot(Math.max(1, Math.min(200, ms)), VibrationEffect.DEFAULT_AMPLITUDE)); }
 
         /** Layar merah dan redup supaya mata tetap terbiasa gelap. */
