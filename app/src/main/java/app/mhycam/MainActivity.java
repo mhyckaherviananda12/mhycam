@@ -112,8 +112,8 @@ public final class MainActivity extends Activity implements TextureView.SurfaceT
         Sesi s = Sesi.baru(this, "bintang"); s.taruh("foto", a); s.taruh("pemandangan", tanah); s.taruh("lewat", "kamera bawaan"); s.simpan(); kerja.tumpuk(s.id);
     }
 
-    @Override protected void onResume() { super.onResume(); if (miring.canDetectOrientation()) miring.enable(); kerja.keDepan(); web.onResume(); kirim("kabar", "\"segar\",{}"); periksaBawaan(); }
-    @Override protected void onPause() { miring.disable(); kerja.keBelakang(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); if (miring.canDetectOrientation()) miring.enable(); kerja.keDepan(); web.onResume(); tampil = true; kaca.removeCallbacks(pantulan); kaca.post(pantulan); kirim("kabar", "\"segar\",{}"); periksaBawaan(); }
+    @Override protected void onPause() { tampil = false; miring.disable(); kerja.keBelakang(); super.onPause(); }
     @Override protected void onDestroy() { kerja.tutup(); web.destroy(); super.onDestroy(); }
     @Override public void onBackPressed() { web.evaluateJavascript("window.kembali?window.kembali():false", v -> { if (!"true".equals(v)) moveTaskToBack(true); }); }
 
@@ -135,6 +135,19 @@ public final class MainActivity extends Activity implements TextureView.SurfaceT
     @Override public void onSurfaceTextureSizeChanged(SurfaceTexture s, int w, int h) { luruskan(); }
     @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture s) { kerja.permukaan(null); return true; }
     @Override public void onSurfaceTextureUpdated(SurfaceTexture s) { }
+
+    /** Salinan sangat kecil dari gambar kamera, dikirim ke halaman sebagai bahan efek kaca buram. */
+    private final Runnable pantulan = new Runnable() {
+        private final int[] p = new int[24 * 32]; private final byte[] d = new byte[24 * 32 * 3]; private android.graphics.Bitmap b;
+        @Override public void run() {
+            if (!tampil) return;
+            kaca.postDelayed(this, 110); if (!siap || !kaca.isAvailable() || kaca.getAlpha() < 0.5f || !pakaiKaca) return;
+            if (b == null) b = android.graphics.Bitmap.createBitmap(24, 32, android.graphics.Bitmap.Config.ARGB_8888);
+            kaca.getBitmap(b); b.getPixels(p, 0, 24, 0, 0, 24, 32); for (int i = 0; i < p.length; i++) { d[i * 3] = (byte) (p[i] >> 16); d[i * 3 + 1] = (byte) (p[i] >> 8); d[i * 3 + 2] = (byte) p[i]; }
+            web.evaluateJavascript("window.pantul&&pantul('" + android.util.Base64.encodeToString(d, android.util.Base64.NO_WRAP) + "')", null);
+        }
+    };
+    private boolean tampil; private volatile boolean pakaiKaca = true;
 
     /* ---------- Halaman antarmuka ---------- */
 
@@ -159,7 +172,7 @@ public final class MainActivity extends Activity implements TextureView.SurfaceT
         try {
             if ("appassets.androidplatform.net".equals(u.getHost()) && p.size() >= 2) {
                 if ("assets".equals(p.get(0))) i = getAssets().open(String.join("/", p.subList(1, p.size())));
-                else if ("sesi".equals(p.get(0)) && p.size() == 3 && n.matches("[a-z]+\\.jpg")) { Sesi s = Sesi.buka(this, p.get(1)); if (s != null) i = new FileInputStream(s.f(n)); }
+                else if ("sesi".equals(p.get(0)) && p.size() == 3 && n.matches("[a-z]+\\d{0,4}\\.jpg")) { Sesi s = Sesi.buka(this, p.get(1)); if (s != null) i = new FileInputStream(s.f(n)); }
             }
         } catch (IOException e) { i = null; }
         jenis = n.endsWith(".html") ? "text/html" : n.endsWith(".css") ? "text/css" : n.endsWith(".js") ? "text/javascript" : n.endsWith(".jpg") ? "image/jpeg" : n.endsWith(".svg") ? "image/svg+xml" : n.endsWith(".woff2") ? "font/woff2" : jenis;
@@ -202,6 +215,7 @@ public final class MainActivity extends Activity implements TextureView.SurfaceT
         @JavascriptInterface public void bidang(float x, float y, float w, float h) {
             runOnUiThread(() -> { float d = getResources().getDisplayMetrics().density; FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(Math.round(w * d), Math.round(h * d)); l.leftMargin = Math.round(x * d); l.topMargin = Math.round(y * d); kaca.setLayoutParams(l); });
         }
+        @JavascriptInterface public void pantulkan(boolean v) { pakaiKaca = v; }
         @JavascriptInterface public void tampilkanKaca(boolean v) { runOnUiThread(() -> kaca.setAlpha(v ? 1f : 0f)); }
         @JavascriptInterface public void sentuh(float x, float y) { kerja.sentuh(x, y); }
         @JavascriptInterface public void perbesar(float z) { kerja.perbesar(z); }

@@ -44,6 +44,8 @@ js "document.querySelector('[data-mode=bintang]').click();document.querySelector
 js "[].slice.call(document.querySelectorAll('#isiLembar button')).filter(function(b){return b.textContent==='Mulai'})[0].click();'ok'" >/dev/null
 sleep 2; layar 23_tunda
 tunggu_js "window.catatan.filter(function(x){return x[0]==='foto'}).length>=6" 90 && lulus "foto bintang masuk ($(terakhir mulaiBintang) $(terakhir foto))" || gagal "foto bintang masuk ($(js 'JSON.stringify(window.catatan)'))"
+tunggu_js "$(kabar_ada langsung)" 60 && lulus "hasil sementara muncul selagi memotret ($(terakhir langsung))" || gagal "hasil sementara muncul selagi memotret"
+sleep 2
 layar 24_bintang_memotret
 js "document.querySelector('#bRana').click();'ok'" >/dev/null
 tunggu_js "$(kabar_ada hasil)" 150 && lulus "dihentikan lalu ditumpuk ($(terakhir hasil))" || gagal "dihentikan lalu ditumpuk ($(js 'JSON.stringify(window.catatan)'))"

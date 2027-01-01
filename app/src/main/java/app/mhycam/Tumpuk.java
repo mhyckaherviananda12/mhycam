@@ -66,6 +66,20 @@ final class Tumpuk {
         } finally { if (p != 0) Mesin.bintangHapus(p); if (b != null) b.recycle(); }
     }
 
+    /** Tumpukan cepat berukuran seperempat dari n foto pertama. */
+    static boolean intip(Context c, Sesi s, int n, File tujuan, java.util.function.BooleanSupplier batal) {
+        List<File> l = s.mentah(); if (l.size() < 2) return false; if (l.size() > n) l = l.subList(0, n);
+        int p = Sesi.arah(c, Uri.fromFile(l.get(0))); long m = 0; Bitmap b = Sesi.baca(c, Uri.fromFile(l.get(0)), 4, null); if (b == null) return false;
+        boolean lain = p == 90 || p == 270; int w = lain ? b.getHeight() : b.getWidth(), h = lain ? b.getWidth() : b.getHeight(); File t = s.f("langsung.bin"); Bitmap o = null;
+        try {
+            m = Mesin.bintangBaru(w, h); int ada = 0;
+            for (File f : l) { if (batal.getAsBoolean()) return false; b = Sesi.baca(c, Uri.fromFile(f), 4, b); if (b == null || Mesin.bintangLihat(m, b, p) < 0) return false; ada++; }
+            if (Mesin.bintangSejajar(m, s.info.optInt("pemandangan", -1))) for (int i = 0; i < ada; i++) { if (batal.getAsBoolean()) return false; if (!Mesin.bintangIkut(m, i)) continue; b = Sesi.baca(c, Uri.fromFile(l.get(i)), 4, b); if (b != null) Mesin.bintangTumpuk(m, i, b, p); }
+            if (!Mesin.bintangSimpan(m, t.getPath())) return false;
+            o = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); return Mesin.olah(t.getPath(), 1, BAKU, o) && Sesi.tulis(o, tujuan, 86);
+        } finally { if (m != 0) Mesin.bintangHapus(m); if (b != null) b.recycle(); if (o != null) o.recycle(); t.delete(); }
+    }
+
     /** kecil 1 untuk ukuran penuh, 2 sampai 4 untuk pratinjau cepat. */
     static boolean olah(Sesi s, float[] aturan, int kecil, File tujuan) {
         String t = s.f("tumpukan.bin").getPath(); int[] u = Mesin.ukuran(t); if (u[0] <= 0) return false;

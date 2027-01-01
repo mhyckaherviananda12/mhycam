@@ -196,7 +196,7 @@ final class Kerja {
                 k.terus(k.pakai(k.paksa(cara, (long) (detik * 1e9), iso, true)), n, (ke, g) -> {
                     File f = ini.f(String.format(Locale.ROOT, "f_%04d.jpg", ke)); if (Kamera.tulisJpeg(g, f)) { jadi.add(f); return true; } f.delete(); gagal.addAndGet(1000); return false;
                 }, gagal);
-                long akhir = System.currentTimeMillis(), pertama = 0; double batas = (detik + coba) * 4000 + 15_000;
+                int berikut = 2; long akhir = System.currentTimeMillis(), pertama = 0; double batas = (detik + coba) * 4000 + 15_000;
                 while (dapat < n && !batal) {
                     File f = null; try { f = jadi.poll(400, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }
                     long kini = System.currentTimeMillis();
@@ -209,6 +209,8 @@ final class Kerja {
                     double tiap = dapat > 1 ? (kini - pertama) / 1000.0 / (dapat - 1) : detik;
                     int dari = (int) Math.min(n, Math.max(dapat, dapat + Math.round((menit * 60 - (kini - pertama) / 1000.0) / Math.max(0.05, tiap))));
                     kabar.kirim("foto", o("ke", dapat, "dari", dari, "sesi", s.id, "sisa", Math.max(0, Math.round((dari - dapat) * tiap))));
+                    // Jaraknya makin renggang, sebab perubahan di awal paling terasa.
+                    if (dapat >= 2 && dapat >= berikut && !sedangIntip) { berikut = Math.max(dapat + 2, (int) Math.round(dapat * 1.45)); sementara(s, dapat, detik); }
                     if (dapat >= dari && dapat >= 4) break;
                 }
                 k.batalkan(); s.taruh("lama", (System.currentTimeMillis() - mulai) / 1000);
@@ -218,6 +220,20 @@ final class Kerja {
             if (tumpuk) tumpuk(s.id);
         });
     }
+
+    /** Menumpuk foto yang sudah ada dalam ukuran kecil, supaya kemajuannya bisa dilihat selagi kamera terus memotret. */
+    private void sementara(Sesi s, int n, double detik) {
+        sedangIntip = true;
+        olah.execute(() -> {
+            try {
+                if (batal || menumpuk) return;
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+                String nama = "langsung" + n + ".jpg"; if (Tumpuk.intip(c, s, n, s.f(nama), () -> batal)) kabar.kirim("langsung", o("sesi", s.id, "foto", n, "detik", Math.round(n * detik), "nama", nama));
+            } catch (OutOfMemoryError | RuntimeException e) { Log.w(Kamera.LOG, "Hasil sementara gagal", e); }
+            finally { sedangIntip = false; android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DEFAULT); }
+        });
+    }
+    private volatile boolean sedangIntip;
 
     private static void tidur(long ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
 
@@ -309,8 +325,14 @@ final class Kerja {
         } catch (IOException | RuntimeException x) { Log.w(Kamera.LOG, "Keterangan foto tidak tertulis", x); }
     }
 
+    /** Nomor foto dari tiap hasil sementara yang tersimpan, berurutan. */
+    private static org.json.JSONArray langkah(Sesi s) {
+        java.util.TreeSet<Integer> t = new java.util.TreeSet<>(); String[] l = s.folder.list(); if (l != null) for (String n : l) if (n.matches("langsung\\d{1,4}\\.jpg")) t.add(Integer.parseInt(n.replaceAll("\\D", "")));
+        return new org.json.JSONArray(t);
+    }
+
     JSONObject ringkas(Sesi s) {
-        JSONObject j = o("sesi", s.id, "ada", s.f("hasil.jpg").exists(), "satu", s.f("terakhir.jpg").exists(), "tumpukan", s.f("tumpukan.bin").exists(), "mentah", s.daftarFoto().size(), "versi", s.f("layar.jpg").lastModified());
+        JSONObject j = o("sesi", s.id, "ada", s.f("hasil.jpg").exists(), "satu", s.f("terakhir.jpg").exists(), "langkah", langkah(s), "tumpukan", s.f("tumpukan.bin").exists(), "mentah", s.daftarFoto().size(), "versi", s.f("layar.jpg").lastModified());
         try { java.util.Iterator<String> i = s.info.keys(); while (i.hasNext()) { String q = i.next(); if (!q.equals("foto")) j.put(q, s.info.get(q)); } } catch (JSONException e) { /* tidak mungkin */ }
         return j;
     }
