@@ -102,6 +102,7 @@
       }, 1]])]);
   }
   function langkah(judul, ket, ok, tombol, aksi) { var d = el('div', 'langkah'), t = el('div', '', judul); t.appendChild(el('small', '', ket)); d.appendChild(t); if (ok) d.appendChild(el('em', '', 'Siap')); else { var b = el('button', 'datar', tombol); b.onclick = aksi; d.appendChild(b); } return d; }
+  function lupakan() { var b = el('button', 'teks', 'Abaikan foto ini'); b.onclick = function () { A.lupakanBawaan(); tutupLembar(); }; return b; }
   function petunjuk(a, b) { var d = el('div', 'langkah'), t = el('div', '', a); t.appendChild(el('small', '', b)); d.appendChild(t); return d; }
   function lewatBawaan() {
     K = baca(A.keadaan(), K);
@@ -207,7 +208,7 @@
         deret([['Bagikan laporan', function () { A.bagikanLaporan(); }], [lanjut ? 'Lanjut' : 'Selesai', function () { tutupLembar(); if (lanjut) mulaiBintang(); }, 1]])]);
     },
     izin: function (o) { K = baca(A.keadaan(), K); segarkan(); if (o.jenis === 'foto' && $('#isiLembar').dataset.jenis === 'bawaan' && !$('#lembar').hidden) lewatBawaan(); if (!o.boleh && !o.tanyaLagi) A.setelanAplikasi(); },
-    bawaan: function (o) { if (kerja) return; layar('kamera'); lembar([el('h2', '', 'Ada ' + o.jumlah + ' foto baru'), el('p', '', 'Foto dari kamera bawaan siap ditumpuk. Kalau belum selesai memotret, pilih Nanti lalu buka kamera lagi.'), deret([['Nanti', tutupLembar], ['Tumpuk', function () { tutupLembar(); A.tumpukBawaan(); }, 1]])]); },
+    bawaan: function (o) { if (kerja) return; layar('kamera'); lembar([el('h2', '', 'Ada ' + o.jumlah + ' foto baru'), el('p', '', 'Foto dari kamera bawaan siap ditumpuk. Kalau belum selesai memotret, pilih Nanti lalu buka kamera lagi.'), deret([['Nanti', tutupLembar], ['Tumpuk', function () { tutupLembar(); A.tumpukBawaan(); }, 1]]), lupakan()]); },
     segar: function () { segarkan(); if (!$('#lembar').hidden && $('#isiLembar').dataset.jenis === 'bawaan') lewatBawaan(); if (kini() === 'setelan') setelan(); if (kerja && kerja !== 'tumpuk' && !K.sibuk) bekerja(null); sampul(); }
   };
   window.catatan = [];

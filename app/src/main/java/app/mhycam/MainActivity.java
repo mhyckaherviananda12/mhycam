@@ -92,6 +92,8 @@ public final class MainActivity extends Activity implements TextureView.SurfaceT
 
     private void bukaBawaan(int pemandangan) {
         List<Long> l = fotoSejak(0); long akhir = l.isEmpty() ? 0 : l.get(l.size() - 1);
+        // Kalau pemotretan sebelumnya belum ditumpuk, foto lamanya tetap ikut dihitung.
+        if (pref().contains("sejak") && System.currentTimeMillis() - pref().getLong("waktu", 0) < 12 * 3600_000L) akhir = pref().getLong("sejak", akhir);
         pref().edit().putLong("sejak", akhir).putLong("waktu", System.currentTimeMillis()).putInt("tanah", pemandangan).commit();
         Intent i = getPackageManager().getLaunchIntentForPackage(pabrik()); if (i == null) i = new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).setPackage(pabrik());
         try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException e) { pref().edit().clear().apply(); kirim("kabar", "\"galat\"," + Kerja.o("teks", "Kamera bawaan tidak bisa dibuka")); }
